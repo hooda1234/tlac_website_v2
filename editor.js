@@ -1,0 +1,523 @@
+/* TLAC website editor
+ * Open the site with ?edit at the end of the address (e.g. https://example.com/?edit),
+ * log in with the editor password, click on text to change it, click photos to replace them,
+ * then press "Save & publish".
+ */
+(function () {
+  'use strict';
+  if (window.__tlacEditor) return;
+  window.__tlacEditor = true;
+
+  const T = window.TLAC;
+  const TOKEN_KEY = 'tlac-editor-token';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+
+  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  let dirty = false, started = false;
+  let settings = null, projectsChanged = false, settingsChanged = false;
+  const snapshot = { text: {}, lists: {}, images: {} };
+  const imgs = new WeakSet();
+
+  /* ---------------------------------------------------------------- styles */
+  document.head.appendChild(h(`<style id="tl-style">
+  .tl-editing{padding-bottom:76px}
+  .tl-editing .wa-float{display:none}
+  .tl-editing .reveal{opacity:1!important;transform:none!important}
+  .tl-editing [contenteditable="true"]{outline:1.5px dashed rgba(111,143,126,.55);outline-offset:3px;border-radius:3px;cursor:text;transition:outline-color .15s,background .15s}
+  .tl-editing [contenteditable="true"]:hover{outline-color:#D7A246;background:rgba(215,162,70,.07)}
+  .tl-editing [contenteditable="true"]:focus{outline:2px solid #D7A246;background:rgba(215,162,70,.1)}
+  .tl-editing [data-count]{outline:none!important}
+  .tl-editing img.tl-img{cursor:pointer}
+  .tl-editing img.tl-img:hover{outline:3px solid #D7A246;outline-offset:-3px;filter:brightness(.92)}
+  .tl-flash{animation:tlflash 1.4s ease}
+  @keyframes tlflash{0%,40%{box-shadow:0 0 0 4px #D7A246}100%{box-shadow:0 0 0 4px rgba(215,162,70,0)}}
+  #tl-bar,#tl-itembar,#tl-overlay,#tl-toast{font:500 14px/1.4 Inter,system-ui,sans-serif;color:#27313D}
+  #tl-bar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#16283F;color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+  #tl-bar .tl-title{font-weight:700;margin-right:4px;white-space:nowrap}
+  #tl-bar::-webkit-scrollbar{display:none}
+  #tl-bar .tl-hint{opacity:.7;font-size:13px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}
+  #tl-bar .tl-btn{flex:0 0 auto}
+  @media(max-width:1180px){#tl-bar .tl-hint{display:none}#tl-bar .tl-title{order:-2}#tl-bar [data-a=save]{order:-1}#tl-bar .tl-status{order:-1}}
+  #tl-bar .tl-status{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}
+  #tl-bar .tl-status.dirty{background:#D7A246;color:#16283F;font-weight:700}
+  .tl-btn{font:600 13.5px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid rgba(30,53,83,.2);background:#fff;color:#1E3553;cursor:pointer;white-space:nowrap}
+  .tl-btn:hover{background:#E9EFEA}
+  #tl-bar .tl-btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
+  #tl-bar .tl-btn:hover{background:rgba(255,255,255,.18)}
+  .tl-btn.primary,#tl-bar .tl-btn.primary{background:#D7A246;border-color:#D7A246;color:#16283F}
+  .tl-btn.primary:hover,#tl-bar .tl-btn.primary:hover{background:#E2B45E}
+  .tl-btn.danger{color:#A2402F;border-color:rgba(162,64,47,.3)}
+  .tl-btn[disabled]{opacity:.55;cursor:wait}
+  #tl-itembar{position:absolute;z-index:8999;display:none;gap:2px;padding:3px;max-width:calc(100vw - 8px);flex-wrap:wrap;justify-content:center;background:#16283F;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  #tl-itembar button{font:600 12px Inter,system-ui,sans-serif;border:0;background:none;color:#fff;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  #tl-itembar button:hover{background:rgba(255,255,255,.16)}
+  #tl-itembar button.del:hover{background:#A2402F}
+  @media(pointer:coarse){#tl-itembar{gap:4px;padding:4px}#tl-itembar button{font-size:13px;min-height:38px;min-width:40px;padding:8px 12px}}
+  #tl-overlay{position:fixed;inset:0;z-index:9500;background:rgba(22,40,63,.55);display:grid;place-items:center;padding:16px}
+  #tl-overlay .tl-card{background:#fff;border-radius:16px;width:min(880px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+  #tl-overlay .tl-head{display:flex;align-items:center;gap:12px;padding:18px 22px;border-bottom:1px solid #DDE3DD}
+  #tl-overlay .tl-head h3{font:600 20px Fraunces,Georgia,serif;color:#1E3553;margin:0;flex:1}
+  #tl-overlay .tl-body{padding:18px 22px;overflow:auto}
+  #tl-overlay .tl-foot{padding:14px 22px;border-top:1px solid #DDE3DD;display:flex;justify-content:flex-end;gap:8px}
+  .tl-in{font:400 14px Inter,system-ui,sans-serif;color:#27313D;padding:9px 11px;border:1px solid #DDE3DD;border-radius:9px;background:#F4F6F3;width:100%}
+  .tl-in:focus{outline:0;border-color:#6F8F7E;background:#fff;box-shadow:0 0 0 3px #E9EFEA}
+  .tl-lbl{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#1E3553;text-transform:uppercase;letter-spacing:.04em}
+  .tl-note{font-size:13px;color:#5D6874;margin:0 0 14px}
+  .tl-err{color:#A2402F;font-size:13px;min-height:1.2em;margin-top:8px}
+  .tl-proj-top{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tl-proj-top input{flex:1;min-width:180px}.tl-proj-top select{width:auto}
+  .tl-prow{border:1px solid #DDE3DD;border-left:5px solid #6F9C85;border-radius:12px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#fff}
+  .tl-prow.done{border-left-color:#D7A246;background:#FFFCF5}
+  .tl-prow .wide2{grid-column:span 2}.tl-prow .full{grid-column:1/-1}
+  .tl-prow .acts{grid-column:1/-1;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .tl-prow .acts .warn{color:#A2402F;font-size:12.5px;margin-right:auto}
+  .tl-prow .acts .ok{color:#5D6874;font-size:12.5px;margin-right:auto}
+  .tl-prow select.tl-in{font-weight:700}
+  @media(max-width:640px){.tl-prow{grid-template-columns:1fr 1fr}#tl-bar{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}#tl-bar .tl-status{display:none}}
+  @media(max-width:420px){.tl-prow{grid-template-columns:1fr}.tl-prow .wide2{grid-column:auto}}
+  .tl-proj-btn{white-space:normal!important;text-align:center;max-width:100%;line-height:1.3}
+  .tl-hist{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #DDE3DD}
+  #tl-toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:9600;background:#1E3553;color:#fff;padding:10px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;max-width:90vw;text-align:center}
+  #tl-toast.err{background:#A2402F}
+  .tl-login{max-width:380px}
+  </style>`));
+
+  /* ---------------------------------------------------------------- helpers */
+  const toast = (() => {
+    const el = h('<div id="tl-toast"></div>'); document.body.appendChild(el); let t;
+    return (msg, err, ms = 3500) => { el.textContent = msg; el.className = err ? 'err' : ''; el.style.display = 'block'; clearTimeout(t); if (ms) t = setTimeout(() => (el.style.display = 'none'), ms); };
+  })();
+
+  function tokenValid(t) { const exp = Number(String(t).split('.')[0]); return exp > Date.now() + 60000; }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token } });
+    let body = {}; try { body = await res.json(); } catch (e) {}
+    if (res.status === 401) { token = ''; sessionStorage.removeItem(TOKEN_KEY); showLogin('Your session has expired. Log in again, then press Save again. Your changes are still on the page.'); }
+    if (!res.ok) throw new Error(body.error || ('Error ' + res.status));
+    return body;
+  }
+
+  function panel(title, bodyEl, footButtons = []) {
+    closePanel();
+    const ov = h(`<div id="tl-overlay"><div class="tl-card"><div class="tl-head"><h3>${esc(title)}</h3><button class="tl-btn" data-x>Close ✕</button></div><div class="tl-body"></div><div class="tl-foot"></div></div></div>`);
+    $('.tl-body', ov).appendChild(bodyEl);
+    const foot = $('.tl-foot', ov);
+    if (footButtons.length) footButtons.forEach(b => foot.appendChild(b)); else foot.remove();
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) closePanel(); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+  function closePanel() { const o = $('#tl-overlay'); if (o && !o.dataset.locked) o.remove(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanel(); });
+
+  function markDirty() {
+    dirty = true;
+    const s = $('#tl-bar .tl-status'); if (s) { s.textContent = 'Unsaved changes'; s.classList.add('dirty'); }
+  }
+  function markClean(msg) {
+    dirty = false;
+    const s = $('#tl-bar .tl-status'); if (s) { s.textContent = msg || 'All changes saved'; s.classList.remove('dirty'); }
+  }
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  /* ---------------------------------------------------------------- login */
+  function showLogin(message) {
+    const body = h(`<form class="tl-login">
+      <p class="tl-note">${esc(message || 'Enter the editor password to change the website.')}</p>
+      <label class="tl-lbl">Password<input class="tl-in" type="password" name="pw" autocomplete="current-password" required></label>
+      <p class="tl-err"></p>
+      <button class="tl-btn primary" type="submit" style="width:100%;margin-top:6px">Log in</button>
+    </form>`);
+    const ov = panel('Edit website', body);
+    if (!started) ov.dataset.locked = '1';
+    $('[data-x]', ov).onclick = () => { if (!started) location.href = location.pathname + location.hash; else ov.remove(); };
+    const input = $('input', body); setTimeout(() => input.focus(), 50);
+    body.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('button[type=submit]', body), err = $('.tl-err', body);
+      btn.disabled = true; btn.textContent = 'Checking…'; err.textContent = '';
+      try {
+        const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: input.value }) });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.error || 'Login failed (' + res.status + ')');
+        token = j.token; sessionStorage.setItem(TOKEN_KEY, token);
+        delete ov.dataset.locked; ov.remove();
+        if (!started) start();
+      } catch (ex) { err.textContent = ex.message === 'Failed to fetch' ? 'Could not reach the server.' : ex.message; }
+      finally { btn.disabled = false; btn.textContent = 'Log in'; }
+    });
+  }
+
+  /* ---------------------------------------------------------------- cleaning (what gets saved) */
+  function cleanInner(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll('script,style,iframe,object,embed').forEach(x => x.remove());
+    [c, ...c.querySelectorAll('*')].forEach(x => {
+      if (x !== c) {
+        x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck');
+        x.classList.remove('tl-img', 'tl-flash', 'in');
+        if (x.getAttribute('class') === '') x.removeAttribute('class');
+        Array.from(x.attributes).forEach(a => { if (/^on/i.test(a.name)) x.removeAttribute(a.name); });
+      }
+    });
+    return c.innerHTML.trim();
+  }
+
+  /* ---------------------------------------------------------------- making things editable */
+  const LINE_BREAK_OK = el => /^(P|DD)$/.test(el.tagName) || el.dataset.edit === 'contact.address' || el.dataset.edit === 'footer.legal';
+
+  function makeEditable(el) {
+    if (el.hasAttribute('data-count')) return;
+    el.setAttribute('contenteditable', 'true');
+    el.setAttribute('spellcheck', 'true');
+    el.querySelectorAll('[data-count]').forEach(x => x.setAttribute('contenteditable', 'false'));
+  }
+
+  function makeImg(img) {
+    if (imgs.has(img)) return;
+    imgs.add(img); img.classList.add('tl-img'); img.title = 'Click to replace this photo';
+  }
+
+  function prepareItem(item, sel) {
+    $$(sel, item).forEach(t => { if (!t.hasAttribute('data-count')) makeEditable(t); });
+    $$('img', item).forEach(makeImg);
+  }
+
+  function listItems(list) { return Array.from(list.children); }
+
+  /* ---------------------------------------------------------------- per-item toolbar (move, copy, remove) */
+  const itembar = h(`<div id="tl-itembar">
+    <button data-m="prev" title="Move earlier">◀</button>
+    <button data-m="next" title="Move later">▶</button>
+    <button data-m="dup" title="Add another one like this">＋ Add similar</button>
+    <button data-m="size" title="Change photo size">⤢ Size</button>
+    <button data-m="del" class="del" title="Remove">✕ Remove</button>
+  </div>`);
+  let current = null, hideTimer = null;
+
+  function showItembar(item) {
+    clearTimeout(hideTimer);
+    const list = item.parentElement;
+    if (!list || !list.hasAttribute('data-list') || !item.offsetParent) return;
+    current = item;
+    $('[data-m=size]', itembar).style.display = list.dataset.listSizes ? '' : 'none';
+    itembar.style.display = 'flex';
+    if (matchMedia('(pointer:coarse)').matches) {
+      // Touch screens: dock the card toolbar just above the bottom bar so it never covers the card.
+      const bar = $('#tl-bar');
+      Object.assign(itembar.style, { position: 'fixed', top: 'auto', bottom: ((bar ? bar.offsetHeight : 0) + 8) + 'px',
+        left: Math.max(4, (document.documentElement.clientWidth - itembar.offsetWidth) / 2) + 'px' });
+      $('#tl-toast').style.bottom = ((bar ? bar.offsetHeight : 0) + itembar.offsetHeight + 18) + 'px';
+      document.body.style.paddingBottom = ((bar ? bar.offsetHeight : 0) + itembar.offsetHeight + 24) + 'px';
+      item.classList.add('tl-flash'); setTimeout(() => item.classList.remove('tl-flash'), 900);
+      return;
+    }
+    itembar.style.position = 'absolute'; itembar.style.bottom = 'auto';
+    const r = item.getBoundingClientRect(), bw = itembar.offsetWidth;
+    itembar.style.top = Math.max(scrollY + 76, r.top + scrollY - itembar.offsetHeight - 6) + 'px';
+    itembar.style.left = Math.max(4, Math.min(r.right + scrollX - bw, document.documentElement.clientWidth - bw - 4)) + 'px';
+  }
+  function hideItembarSoon() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { itembar.style.display = 'none'; current = null; }, 400); }
+
+  function afterListChange(list) {
+    markDirty();
+    if (/^eq-[mw]$/.test(list.dataset.list)) T.recalcCapacity();
+  }
+
+  itembar.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+  itembar.addEventListener('mouseleave', () => { if (!matchMedia('(pointer:coarse)').matches) hideItembarSoon(); });
+  itembar.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !current) return;
+    const item = current, list = item.parentElement, m = b.dataset.m;
+    if (m === 'prev' && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+    else if (m === 'next' && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+    else if (m === 'dup') {
+      const copy = item.cloneNode(true);
+      item.after(copy);
+      prepareItem(copy, list.dataset.listEdit);
+      copy.classList.add('tl-flash'); setTimeout(() => copy.classList.remove('tl-flash'), 1500);
+      const first = copy.querySelector('[contenteditable="true"]');
+      if (first) { first.focus(); const r = document.createRange(); r.selectNodeContents(first); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      toast(copy.querySelector('img') ? 'Copy added. Type the new text and click its photo to replace it.' : 'Copy added. Type over the text to change it.');
+    }
+    else if (m === 'size') {
+      const sizes = ['', ...list.dataset.listSizes.split(',')];
+      const cur = sizes.findIndex(s => s && item.classList.contains(s));
+      sizes.forEach(s => s && item.classList.remove(s));
+      const next = sizes[(Math.max(cur, 0) + 1) % sizes.length];
+      if (next) item.classList.add(next);
+      toast('Size: ' + ({ '': 'normal', tall: 'tall', wide: 'wide' }[next] || next), false, 1500);
+    }
+    else if (m === 'del') {
+      if (listItems(list).length <= 1) { toast('This is the last one, so it can’t be removed. Change its text instead.', true); return; }
+      if (!confirm('Remove this item?')) return;
+      item.remove(); itembar.style.display = 'none'; current = null;
+      afterListChange(list); return;
+    }
+    else return;
+    afterListChange(list);
+    showItembar(item.isConnected ? item : list.firstElementChild);
+  });
+
+  /* ---------------------------------------------------------------- photo upload */
+  const fileInput = h('<input type="file" accept="image/jpeg,image/png,image/webp" hidden>');
+  let imgTarget = null;
+
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file).catch(() => null);
+    if (!bmp) throw new Error('This photo type isn’t supported. Please use a JPG or PNG.');
+    const max = 2000, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+    const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+    const blob = await new Promise(r => cv.toBlob(r, type, 0.85));
+    if (type === 'image/png' && blob.size > 3e6) return new Promise(r => cv.toBlob(r, 'image/jpeg', 0.85));
+    return blob;
+  }
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0]; const img = imgTarget; fileInput.value = '';
+    if (!file || !img) return;
+    toast('Uploading photo…', false, 0);
+    try {
+      const blob = await shrink(file);
+      const j = await api('/api/upload', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+      const key = img.dataset.img;
+      (key ? $$(`[data-img="${key}"]`) : [img]).forEach(x => { x.src = j.url; });
+      markDirty(); toast('Photo replaced. Press “Save & publish” to make it live.');
+    } catch (ex) { toast(ex.message, true, 6000); }
+  });
+
+  /* ---------------------------------------------------------------- page-wide event handling */
+  function wireEvents() {
+    document.addEventListener('click', e => {
+      if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay')) return;
+      const img = e.target.closest('img');
+      if (img && imgs.has(img)) { e.preventDefault(); e.stopPropagation(); imgTarget = img; fileInput.click(); return; }
+      if (e.target.closest('[contenteditable="true"]') && e.target.closest('a')) e.preventDefault();
+    }, true);
+
+    document.addEventListener('keydown', e => {
+      const el = e.target.closest && e.target.closest('[contenteditable="true"]');
+      if (!el || e.key !== 'Enter') return;
+      e.preventDefault();
+      if (LINE_BREAK_OK(el)) document.execCommand('insertLineBreak');
+      else el.blur();
+    });
+
+    document.addEventListener('paste', e => {
+      const el = e.target.closest && e.target.closest('[contenteditable="true"]');
+      if (!el) return;
+      e.preventDefault();
+      let t = (e.clipboardData || window.clipboardData).getData('text/plain') || '';
+      if (!LINE_BREAK_OK(el)) t = t.replace(/\s*\n\s*/g, ' ');
+      document.execCommand('insertText', false, t);
+    });
+
+    let capT;
+    document.addEventListener('input', e => {
+      const el = e.target.closest && e.target.closest('[contenteditable="true"]');
+      if (!el) return;
+      markDirty();
+      const row = el.closest('.eq');
+      if (row) { row.removeAttribute('data-short'); clearTimeout(capT); capT = setTimeout(() => T.recalcCapacity(), 300); }
+    });
+
+    const itemOf = t => { const i = t.closest && t.closest('[data-list] > *'); return i && !i.closest('#tl-overlay') ? i : null; };
+    let touchMode = false;
+    document.addEventListener('touchstart', e => {
+      touchMode = true;
+      if (e.target.closest('#tl-itembar,#tl-bar,#tl-overlay')) return;
+      const item = itemOf(e.target);
+      if (item) showItembar(item); else { clearTimeout(hideTimer); itembar.style.display = 'none'; current = null; }
+    }, { passive: true, capture: true });
+    document.addEventListener('mouseover', e => {
+      if (touchMode || e.target.closest('#tl-itembar')) return;
+      const item = itemOf(e.target);
+      if (item) showItembar(item); else if (current) hideItembarSoon();
+    });
+    document.addEventListener('focusin', e => { const item = itemOf(e.target); if (item) showItembar(item); });
+    addEventListener('resize', () => { if (current) showItembar(current); });
+  }
+
+  /* ---------------------------------------------------------------- projects panel */
+  const monthYear = () => new Date().toLocaleString('en-GB', { month: 'short', year: 'numeric' });
+
+  function openProjects() {
+    const list = T.getProjects();
+    const body = h(`<div>
+      <div class="tl-proj-top">
+        <input class="tl-in" type="search" placeholder="Search by name, client or place…">
+        <select class="tl-in"><option value="all">All projects</option><option value="on">Ongoing only</option><option value="done">Completed only</option></select>
+        <button class="tl-btn primary" type="button" data-add>＋ Add project</button>
+      </div>
+      <p class="tl-note">Change the <b>Status</b> to <b>Completed</b> when a project finishes. It moves to the Completed list and the “projects underway” number updates by itself. Changes show on the page straight away; press <b>Save &amp; publish</b> to make them live.</p>
+      <div data-rows></div></div>`);
+    const rows = $('[data-rows]', body), search = $('input', body), show = $('select', body);
+
+    const stateNote = p => {
+      const st = T.statesOf(p.l);
+      return st.length ? `<span class="ok">Shows under: ${esc(st.join(', '))}</span>`
+        : `<span class="warn">⚠ Add the state name to “Location” (e.g. Haryana) so it appears in the state filters.</span>`;
+    };
+    const rowHTML = (p, i) => `<div class="tl-prow${p.s === 'done' ? ' done' : ''}" data-i="${i}">
+      <label class="tl-lbl">Status<select class="tl-in" data-f="s"><option value="on"${p.s !== 'done' ? ' selected' : ''}>Ongoing</option><option value="done"${p.s === 'done' ? ' selected' : ''}>Completed</option></select></label>
+      <label class="tl-lbl">Date / period<input class="tl-in" data-f="d" value="${esc(p.d)}" placeholder="e.g. Apr 2024 – Jun 2026"></label>
+      <label class="tl-lbl wide2">Client<input class="tl-in" data-f="cl" value="${esc(p.cl)}"></label>
+      <label class="tl-lbl wide2">Project name<input class="tl-in" data-f="n" value="${esc(p.n)}"></label>
+      <label class="tl-lbl wide2">Location<input class="tl-in" data-f="l" value="${esc(p.l)}" placeholder="e.g. Palwal, Haryana"></label>
+      <label class="tl-lbl full">Work done<textarea class="tl-in" rows="2" data-f="w">${esc(p.w)}</textarea></label>
+      <div class="acts">${stateNote(p)}
+        <button class="tl-btn" type="button" data-up title="Move up">↑</button>
+        <button class="tl-btn" type="button" data-down title="Move down">↓</button>
+        <button class="tl-btn danger" type="button" data-del>Delete</button></div>
+    </div>`;
+
+    function draw() {
+      const q = search.value.trim().toLowerCase(), f = show.value;
+      rows.innerHTML = list.map((p, i) => ({ p, i }))
+        .filter(({ p }) => (f === 'all' || p.s === f) && (!q || [p.n, p.cl, p.l, p.w, p.d].join(' ').toLowerCase().includes(q)))
+        .map(({ p, i }) => rowHTML(p, i)).join('') || '<p class="tl-note">No projects match.</p>';
+    }
+    function commit() { T.setProjects(list.map(p => ({ ...p }))); projectsChanged = true; markDirty(); }
+
+    rows.addEventListener('input', e => {
+      const f = e.target.dataset.f, row = e.target.closest('[data-i]'); if (!f || !row) return;
+      const p = list[+row.dataset.i]; p[f] = e.target.value;
+      if (f === 's') {
+        row.classList.toggle('done', p.s === 'done');
+        toast(p.s === 'done' ? 'Marked as completed.' : 'Marked as ongoing.', false, 1800);
+      }
+      if (f === 'l') row.querySelector('.acts .ok, .acts .warn').outerHTML = stateNote(p);
+      commit();
+    });
+    rows.addEventListener('click', e => {
+      const row = e.target.closest('[data-i]'); if (!row) return; const i = +row.dataset.i;
+      if (e.target.closest('[data-del]')) { if (!confirm(`Delete “${list[i].n}”?`)) return; list.splice(i, 1); }
+      else if (e.target.closest('[data-up]') && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+      else if (e.target.closest('[data-down]') && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+      else return;
+      draw(); commit();
+    });
+    $('[data-add]', body).onclick = () => {
+      list.unshift({ n: 'New project', l: '', cl: '', d: monthYear(), s: 'on', c: 'im', w: '' });
+      search.value = ''; show.value = 'all'; draw(); commit();
+      const first = $('[data-f="n"]', rows); first.focus(); first.select();
+    };
+    search.oninput = draw; show.onchange = draw;
+    draw();
+    const done = h('<button class="tl-btn primary" type="button">Done</button>'); done.onclick = closePanel;
+    panel('Projects', body, [done]);
+  }
+
+  /* ---------------------------------------------------------------- contact details panel */
+  function openSettings() {
+    const f = [['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
+      ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email', 'name@example.com'],
+      ['mapAddress', 'Address shown on the map', 'Pappan Plaza, Palwal, Haryana']];
+    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and map link on the site. To change the address <i>text</i>, click it on the page.</p>
+      ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"></label>`).join('')}</div>`);
+    body.addEventListener('input', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      settings[k] = e.target.value.trim(); T.applySettings(settings); settingsChanged = true; markDirty();
+    });
+    const done = h('<button class="tl-btn primary" type="button">Done</button>'); done.onclick = closePanel;
+    panel('Contact details', body, [done]);
+  }
+
+  /* ---------------------------------------------------------------- history panel */
+  async function openHistory() {
+    const body = h('<div><p class="tl-note">Every save is kept for 6 months. Restoring puts that version back on the live site.</p><div data-list-h>Loading…</div></div>');
+    panel('Earlier versions', body);
+    try {
+      const { items } = await api('/api/history');
+      const box = $('[data-list-h]', body);
+      if (!items.length) { box.textContent = 'Nothing saved yet.'; return; }
+      box.innerHTML = items.map((it, i) => `<div class="tl-hist"><span>${esc(new Date(it.savedAt).toLocaleString())}${i === 0 ? ' <b>(current)</b>' : ''}</span>
+        ${i === 0 ? '' : `<button class="tl-btn" data-id="${esc(it.id)}">Restore</button>`}</div>`).join('');
+      box.addEventListener('click', async e => {
+        const b = e.target.closest('[data-id]'); if (!b) return;
+        if (!confirm('Put this earlier version back on the live site?' + (dirty ? '\n\nYour unsaved changes on this page will be lost.' : ''))) return;
+        b.disabled = true; b.textContent = 'Restoring…';
+        try { await api('/api/history', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.dataset.id }) }); dirty = false; location.reload(); }
+        catch (ex) { toast(ex.message, true); b.disabled = false; b.textContent = 'Restore'; }
+      });
+    } catch (ex) { $('[data-list-h]', body).textContent = ex.message; }
+  }
+
+  /* ---------------------------------------------------------------- save */
+  async function save(btn) {
+    const C = T.content || {};
+    const out = { text: {}, lists: {}, images: {} };
+    $$('[data-edit]').forEach(el => { const k = el.dataset.edit, v = cleanInner(el); if (v !== snapshot.text[k] || (C.text && k in C.text)) out.text[k] = v; });
+    $$('[data-list]').forEach(el => { const k = el.dataset.list, v = cleanInner(el); if (v !== snapshot.lists[k] || (C.lists && k in C.lists)) out.lists[k] = v; });
+    $$('[data-img]').forEach(el => { const k = el.dataset.img, v = el.getAttribute('src'); if (!(k in out.images) && (v !== snapshot.images[k] || (C.images && k in C.images))) out.images[k] = v; });
+    if (projectsChanged || Array.isArray(C.projects)) out.projects = T.getProjects();
+    if (settingsChanged || C.settings) out.settings = settings;
+
+    btn.disabled = true; const label = btn.textContent; btn.textContent = 'Saving…';
+    try {
+      await api('/api/content', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) });
+      T.content = out;
+      markClean('Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      toast('Saved! The live website updates within about a minute.');
+    } catch (ex) { if (token) toast('Not saved: ' + ex.message, true, 7000); }
+    finally { btn.disabled = false; btn.textContent = label; }
+  }
+
+  /* ---------------------------------------------------------------- start */
+  function start() {
+    started = true;
+    // Remember how things looked before editing, so only real changes are saved.
+    $$('[data-edit]').forEach(el => (snapshot.text[el.dataset.edit] = cleanInner(el)));
+    $$('[data-list]').forEach(el => (snapshot.lists[el.dataset.list] = cleanInner(el)));
+    $$('[data-img]').forEach(el => { if (!(el.dataset.img in snapshot.images)) snapshot.images[el.dataset.img] = el.getAttribute('src'); });
+    settings = Object.assign(T.readSettings(), (T.content && T.content.settings) || {});
+
+    document.body.classList.add('tl-editing');
+    $$('.reveal').forEach(el => el.classList.add('in'));
+    $$('[data-edit]').forEach(makeEditable);
+    $$('[data-list]').forEach(list => listItems(list).forEach(item => prepareItem(item, list.dataset.listEdit)));
+    $$('img[data-img]').forEach(makeImg);
+
+    // Projects button inside the Projects section
+    const ph = $('#projects .sec-head');
+    if (ph) { const b = h('<button class="tl-btn primary tl-proj-btn" type="button" style="align-self:center">✎ Edit projects (add, remove, mark completed)</button>'); b.onclick = openProjects; ph.appendChild(b); }
+    // Equipment list opens so it can be edited
+    const eq = $('#eqFull'), tg = $('#eqToggle'); if (eq && eq.hidden) { eq.hidden = false; tg.setAttribute('aria-expanded', 'true'); tg.firstChild.textContent = 'Hide full equipment list '; }
+
+    const bar = h(`<div id="tl-bar">
+      <span class="tl-title">✎ Editing</span>
+      <span class="tl-hint">Click outlined text to edit · click a photo to replace it</span>
+      <span class="tl-status">No changes yet</span>
+      <button class="tl-btn" data-a="projects">Projects</button>
+      <button class="tl-btn" data-a="settings">Contact details</button>
+      <button class="tl-btn" data-a="history">History</button>
+      <button class="tl-btn" data-a="discard">Discard</button>
+      <button class="tl-btn primary" data-a="save">Save &amp; publish</button>
+      <button class="tl-btn" data-a="exit">Exit</button>
+    </div>`);
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const a = b.dataset.a;
+      if (a === 'projects') openProjects();
+      else if (a === 'settings') openSettings();
+      else if (a === 'history') openHistory();
+      else if (a === 'save') save(b);
+      else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
+      else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; location.href = location.pathname + location.hash; } }
+    });
+    document.body.append(bar, itembar, fileInput);
+    const fitBar = () => { const hh = bar.offsetHeight; document.body.style.paddingBottom = (hh + 12) + 'px'; $('#tl-toast').style.bottom = (hh + 12) + 'px'; };
+    fitBar(); addEventListener('resize', fitBar); if (window.ResizeObserver) new ResizeObserver(fitBar).observe(bar);
+    wireEvents();
+    toast('Editing mode is on. Click any outlined text to change it.');
+  }
+
+  if (!T) { alert('The editor could not start: this page is missing its editor hooks.'); return; }
+  if (token && tokenValid(token)) start(); else showLogin();
+})();

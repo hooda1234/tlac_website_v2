@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TLAC Projexels Pvt. Ltd. | Driving The Economy</title>
+<meta name="description" content="Incident management, highway maintenance, toll-plaza manpower, civil construction and facility management across North and Central India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F3;        /* soft mist */
+  --surface:#FFFFFF;
+  --sage-50:#E9EFEA;
+  --sage-100:#DCE6DF;
+  --sage:#6F8F7E;
+  --navy:#1E3553;
+  --navy-700:#2A4568;
+  --ink:#27313D;
+  --muted:#5D6874;
+  --line:#DDE3DD;
+  --amber:#D7A246;     /* muted brand amber */
+  --amber-soft:#F6EBD5;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(30,53,83,.05),0 8px 24px rgba(30,53,83,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+h1,h2,h3,h4,p,figcaption,dd,b,span{overflow-wrap:break-word}
+.hero .wrap{width:100%;min-width:0}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;color:var(--navy);font-weight:600;line-height:1.2}
+h2{font-size:clamp(1.8rem,3.2vw,2.5rem);margin-bottom:14px}
+.eyebrow{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.lede{color:var(--muted);max-width:640px;font-size:1.05rem}
+section{padding:96px 0}
+
+/* NAV */
+header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand img{height:38px;width:auto}
+.brand .tt-logo{height:44px;mix-blend-mode:multiply}
+.brand .names{font-weight:600;font-size:.82rem;color:var(--muted);line-height:1.25;border-left:1px solid var(--line);padding-left:12px}
+.brand{flex-shrink:0}
+.brand .since{white-space:nowrap}
+.brand .tlac-wrap{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:1px}
+.brand .tlac-wrap img{height:32px}
+.brand .since{font-size:.58rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1}
+.brand .names{white-space:nowrap}
+.brand .names em{font-style:normal;font-weight:500;color:var(--sage)}
+.btn{white-space:nowrap}
+.nav ul{gap:18px}
+.nav ul a{font-size:.9rem}
+@media (max-width:1360px){
+  .nav ul#menu{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;gap:0;margin:0;border-bottom:1px solid var(--line)}
+  .nav ul#menu.open{display:flex;max-height:calc(100vh - 72px);max-height:calc(100dvh - 72px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 12px 24px rgba(30,53,83,.08)}
+  .nav ul a{display:block;padding:14px 24px}
+  .nav .menu-toggle{display:block;order:3}
+  .nav .btn{margin-left:auto;margin-right:16px}
+}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0 20px}
+.nav ul a{text-decoration:none;font-size:.93rem;font-weight:500;color:var(--ink);opacity:.8;transition:.2s}
+.nav ul a:hover{opacity:1;color:var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:999px;font-weight:600;font-size:.93rem;text-decoration:none;transition:.2s;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-700)}
+.btn-ghost{border-color:rgba(255,255,255,.5);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.menu-toggle{display:none;background:none;border:0;font-size:1.5rem;color:var(--navy);cursor:pointer}
+
+/* HERO */
+.hero{position:relative;padding:0;min-height:620px;display:flex;align-items:center;color:#fff;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url("heroposter.jpg") center/cover;overflow:hidden}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:reduce){.hero-video{display:none}}
+.hero-bg::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(22,40,63,.94) 0%,rgba(30,53,83,.85) 45%,rgba(40,70,75,.6) 100%)}
+.hero .wrap{position:relative;z-index:2;padding-top:80px;padding-bottom:80px}
+.hero .eyebrow{color:#BFD3C6}
+.hero h1{color:#fff;font-size:clamp(2.3rem,5vw,3.8rem);max-width:760px;margin-bottom:18px}
+.hero h1 em{font-style:italic;color:#F0CD8A}
+.hero p{max-width:580px;font-size:1.1rem;color:rgba(255,255,255,.85)}
+.hero .btn-primary{background:var(--amber);color:var(--navy)}
+.hero .btn-primary:hover{background:#E2B45E}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+
+/* STATS */
+.stats{margin-top:-56px;position:relative;z-index:2;padding:0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.stat{padding:28px 26px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:Fraunces,serif;font-size:2.3rem;color:var(--navy);font-weight:600;line-height:1.1}
+.stat span{color:var(--muted);font-size:.9rem}
+
+/* ABOUT */
+.about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}
+.about p{color:var(--muted);margin-bottom:16px}
+.about-img{position:relative}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr;gap:12px;height:480px}
+.mosaic figure{margin:0;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);background:var(--sage-100)}
+.mosaic .m-tall{grid-column:span 2}
+.mosaic img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.mosaic figure:hover img{transform:scale(1.04)}
+@media (max-width:560px){.mosaic{height:360px}}
+.about-art{display:block;width:100%;height:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+.about-img > img{border-radius:var(--radius);aspect-ratio:4/3.4;object-fit:cover;width:100%}
+.about-badge{position:absolute;left:-24px;bottom:-24px;background:var(--surface);border-radius:12px;box-shadow:var(--shadow);padding:18px 22px;display:flex;gap:14px;align-items:center}
+.about-badge img{width:54px;height:auto;aspect-ratio:auto;border-radius:6px}
+.about-badge b{display:block;color:var(--navy);font-size:.95rem}
+.about-badge span{font-size:.82rem;color:var(--muted)}
+.values{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.value{background:var(--sage-50);border-radius:10px;padding:14px 16px;font-size:.92rem;font-weight:500;color:var(--navy);display:flex;gap:10px;align-items:flex-start}
+.value i{color:var(--sage);font-style:normal}
+
+/* SERVICES */
+.services{background:var(--surface)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px;flex-wrap:wrap}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.svc{border:1px solid var(--line);border-radius:var(--radius);padding:28px;transition:.25s;background:var(--bg)}
+.svc:hover{border-color:var(--sage-100);background:var(--sage-50);transform:translateY(-3px)}
+.svc .ic{width:46px;height:46px;border-radius:12px;background:var(--surface);display:grid;place-items:center;margin-bottom:18px;border:1px solid var(--line)}
+.svc .ic svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-size:1.22rem;margin-bottom:8px}
+.svc p{color:var(--muted);font-size:.94rem}
+
+/* PROJECTS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font:500 .88rem Inter,sans-serif;color:var(--muted);cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--sage)}
+.chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.proj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.proj{background:var(--surface);border-radius:12px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:.2s}
+.proj:hover{box-shadow:var(--shadow)}
+.proj .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+.tag.on{background:var(--sage-50);color:#3F6652}
+.tag.done{background:var(--amber-soft);color:#8A6420}
+.proj .date{font-size:.8rem;color:var(--muted)}
+.proj h4{font-family:Fraunces,serif;font-size:1.08rem;color:var(--navy);font-weight:600;line-height:1.3}
+.proj .meta{font-size:.85rem;color:var(--muted);display:flex;gap:6px 16px;flex-wrap:wrap}
+.proj .meta b{color:var(--ink);font-weight:500}
+.proj p{font-size:.88rem;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.proj.hide{display:none}
+.more{text-align:center;margin-top:28px}
+
+/* CLIENTS */
+.clients{padding:56px 0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.clients p{text-align:center;color:var(--muted);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:22px}
+.client-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}
+.client-row span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:600;color:var(--navy);font-size:.92rem;cursor:default;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.client-row i,.badges em{font-style:normal}
+.client-row span:hover{background:var(--sage-50);color:var(--navy);border-color:var(--sage-100);transform:translateY(-3px)}
+
+/* GALLERY */
+.gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:14px;grid-auto-flow:dense}
+.gallery-grid figure{position:relative;border-radius:12px;overflow:hidden;background:var(--sage-100)}
+.gallery-grid figure.tall{grid-row:span 2}
+.gallery-grid figure.wide{grid-column:span 2}
+.gallery-grid img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.gallery-grid figure:hover img{transform:scale(1.04)}
+.gallery-grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;font-size:.84rem;font-weight:500;color:#fff;background:linear-gradient(transparent,rgba(22,40,63,.82))}
+
+/* RESOURCES */
+.resources{background:var(--surface)}
+.res-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:40px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+.panel h3{font-size:1.25rem;margin-bottom:18px}
+.mp{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.mp:last-child{border-bottom:0}
+.mp span{color:var(--muted);font-size:.94rem}
+.mp b{font-family:Fraunces,serif;color:var(--navy);font-size:1.3rem;font-weight:600}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.eq-list{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.eq{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.eq span{color:var(--ink)}
+.eq b{color:var(--navy);font-weight:600;white-space:nowrap}
+.eq-pane{display:none}
+.eq-pane.active{display:grid}
+
+/* CONTACT */
+.contact{background:var(--navy);color:#fff;padding:72px 0}
+.contact h2{color:#fff}
+.contact .eyebrow{color:#BFD3C6}
+.contact-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:center}
+.contact .lede{color:rgba(255,255,255,.75)}
+.c-item{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+.c-item:last-child{border-bottom:0}
+.c-item .ic{flex:0 0 42px;height:42px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.c-item svg{width:20px;height:20px;stroke:#F0CD8A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.c-item small{display:block;color:rgba(255,255,255,.55);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:2px}
+.c-item a{text-decoration:none}
+.c-item a:hover{color:#F0CD8A}
+.map{border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.15);height:280px}
+.map iframe{display:block;width:100%;height:100%;border:0;filter:saturate(.7)}
+
+.dir-btn{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:999px;background:var(--amber);color:var(--navy)!important;font-weight:600;font-size:.85rem}
+.dir-btn:hover{background:#E2B45E}
+footer{background:#172A42;color:rgba(255,255,255,.6);padding:26px 0;font-size:.86rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+
+/* LEADERSHIP */
+.leader{padding-top:0}
+.lead-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:start}
+.dir-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dir{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;gap:16px;align-items:center}
+.av{flex:0 0 54px;height:54px;border-radius:50%;background:var(--sage-50);border:1px solid var(--sage-100);display:grid;place-items:center;font-family:Fraunces,serif;font-weight:600;color:var(--navy);font-size:1.1rem}
+.dir b{display:block;color:var(--navy);font-size:1rem}
+.dir span{font-size:.85rem;color:var(--muted)}
+.corp{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.corp h3{font-size:1.15rem;margin-bottom:10px}
+.corp .row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.corp .row:last-child{border-bottom:0}
+.corp .row span{color:var(--muted)}
+.corp .row b{color:var(--ink);font-weight:500;text-align:right;word-break:break-word}
+.status{display:inline-flex;align-items:center;gap:6px;color:#3F6652!important}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:#5E9C7A}
+footer .legal{width:100%;color:rgba(255,255,255,.45);font-size:.8rem;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:4px}
+@media (max-width:980px){.lead-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.dir-grid{grid-template-columns:1fr}}
+
+
+/* MANAGEMENT PAGE */
+.page-hero{background:linear-gradient(110deg,#16283F 0%,#1E3553 55%,#3E5F58 100%);color:#fff;padding:72px 0 64px}
+.page-hero h1{color:#fff;font-size:clamp(2rem,4vw,3rem);margin:10px 0 12px}
+.page-hero p{color:rgba(255,255,255,.78);max-width:620px;font-size:1.05rem}
+.crumbs{font-size:.85rem;color:rgba(255,255,255,.6);display:flex;gap:8px}
+.crumbs a{text-decoration:none;color:#F0CD8A}
+.mg-sec{padding:80px 0}
+.mg-alt{background:var(--surface)}
+.mg-head{text-align:center;max-width:680px;margin:0 auto 44px}
+.mg-head .lede{margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:760px;margin:0 auto}
+.board-3{grid-template-columns:repeat(3,1fr);max-width:1140px}
+.km-head{margin-top:64px}
+.member{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px 22px 24px;text-align:center;position:relative;overflow:hidden;transition:.25s}
+.member::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--navy),var(--sage))}
+.member:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.mono{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-family:Fraunces,serif;font-size:1.7rem;font-weight:600;color:var(--navy);background:radial-gradient(circle at 30% 30%,#fff,var(--sage-50));border:2px solid var(--sage-100);box-shadow:0 0 0 6px var(--bg)}
+.member h3{font-size:1.18rem;margin-bottom:4px}
+.member .role{color:var(--sage);font-weight:600;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+.member .since-line{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted)}
+@media (max-width:760px){.board{gap:12px}.member{padding:22px 12px 18px;border-radius:12px}.member h3{font-size:1rem}.member .role{font-size:.68rem;letter-spacing:.1em}.member .since-line{font-size:.76rem;margin-top:10px;padding-top:10px}.km-head{margin-top:44px}}
+@media (max-width:480px){.board{gap:10px}.member{padding:18px 8px 14px}.member h3{font-size:.84rem}.member .role{font-size:.6rem;letter-spacing:.06em}.member .since-line{font-size:.7rem}.board-3{gap:8px}.board-3 .member{padding:16px 4px 12px}.board-3 .member h3{font-size:.8rem}.board-3 .member .role{font-size:.54rem;letter-spacing:.02em;line-height:1.4}}
+.corp-wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}
+.registry{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.reg-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 28px;background:var(--navy);color:#fff}
+.reg-top small{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6);font-weight:600}
+.reg-top b{font-family:Fraunces,serif;font-size:1.35rem;font-weight:600}
+.pill-active{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);padding:6px 14px;border-radius:999px;font-size:.85rem;font-weight:600}
+.pill-active::before{content:"";width:8px;height:8px;border-radius:50%;background:#7FC79D}
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;margin:0}
+.reg-grid>div{padding:18px 28px;border-bottom:1px solid var(--line)}
+.reg-grid>div:nth-child(odd):not(.full){border-right:1px solid var(--line)}
+.reg-grid .full{grid-column:1/-1}
+.reg-grid>div:last-child{border-bottom:0}
+.reg-grid dt{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:4px}
+.reg-grid dd{color:var(--ink);font-weight:500;margin:0}
+.reg-grid a{color:var(--navy)}
+.mono-txt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--navy)!important}
+.group{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:26px}
+.group h3{font-size:1.15rem;margin-bottom:14px}
+.grp-item{display:flex;gap:14px;align-items:center;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.grp-item img{height:38px;width:64px;object-fit:contain;mix-blend-mode:multiply}
+.grp-item b{display:block;color:var(--navy);font-size:.95rem}
+.grp-item span{font-size:.82rem;color:var(--muted)}
+.nav ul a.current{color:var(--navy);opacity:1;font-weight:600}
+@media (max-width:980px){.corp-wrap{grid-template-columns:1fr}}
+@media (max-width:560px){.reg-grid{grid-template-columns:1fr}.reg-grid>div:nth-child(odd):not(.full){border-right:0}}
+
+
+/* QUICK ACTIONS */
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.qbtn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:600 .9rem Inter,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
+.qbtn:hover{background:rgba(255,255,255,.14)}
+.qbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qbtn.q-main{background:var(--amber);border-color:var(--amber);color:var(--navy)}
+.qbtn.q-main:hover{background:#E2B45E}
+/* WHATSAPP */
+.wa-float{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;background:#25D366;color:#fff;text-decoration:none;border-radius:999px;padding:12px 18px 12px 14px;font-weight:600;font-size:.92rem;box-shadow:0 6px 20px rgba(0,0,0,.18);transition:.2s}
+.wa-float:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.22)}
+.wa-float svg{width:26px;height:26px}
+@media (max-width:760px){.wa-float span{display:none}.wa-float{padding:13px;right:16px;bottom:16px}}
+/* MODAL */
+.modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px}
+.modal[hidden]{display:none}
+.modal-backdrop{position:absolute;inset:0;background:rgba(22,40,63,.55);backdrop-filter:blur(3px)}
+.modal-card{position:relative;background:var(--surface);border-radius:18px;width:min(680px,100%);max-height:calc(100vh - 40px);overflow:auto;padding:36px 34px 28px;box-shadow:0 24px 60px rgba(22,40,63,.3);animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.modal-card h2{font-size:1.8rem;margin-bottom:6px}
+.modal-sub{color:var(--muted);margin-bottom:22px;font-size:.95rem}
+.modal-x{position:absolute;top:14px;right:16px;width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);font-size:1.5rem;line-height:1;color:var(--navy);cursor:pointer}
+.modal-x:hover{background:var(--sage-50)}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.f-grid label{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--navy)}
+.f-grid .full{grid-column:1/-1}
+.f-grid input,.f-grid select,.f-grid textarea{font:400 .95rem Inter,sans-serif;color:var(--ink);padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:.2s;width:100%}
+.f-grid textarea{resize:vertical}
+.f-grid input:focus,.f-grid select:focus,.f-grid textarea:focus{outline:0;border-color:var(--sage);background:#fff;box-shadow:0 0 0 3px var(--sage-50)}
+.f-grid .invalid{border-color:#C8695B!important}
+.f-grid .check{flex-direction:row;align-items:center;gap:10px;font-weight:500;color:var(--muted)}
+.f-grid .check input{width:18px;height:18px;accent-color:var(--navy)}
+.hp{position:absolute;left:-9999px}
+.f-err{color:#B4513F;font-size:.88rem;min-height:1.2em;margin:12px 0 4px}
+.f-submit{width:100%;justify-content:center;padding:14px}
+.f-submit[disabled]{opacity:.6;cursor:wait}
+.f-alt{text-align:center;font-size:.86rem;color:var(--muted);margin-top:14px}
+.f-alt a{color:var(--navy);font-weight:600}
+.f-done{text-align:center;padding:24px 0 8px}
+.f-done .tick{width:64px;height:64px;border-radius:50%;margin:0 auto 16px;display:grid;place-items:center;background:var(--sage-50);color:#3F6652;font-size:1.8rem}
+.f-done p{color:var(--muted);margin:6px 0 22px}
+@media (max-width:560px){.f-grid,.quick{grid-template-columns:1fr}.modal-card{padding:30px 20px 22px}}
+
+
+/* MOBILE / TABLET FIXES */
+.nav ul a{white-space:nowrap}
+header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
+.menu-cta{display:none}
+.mp{gap:16px}
+.mp span{flex:1;min-width:0}
+@media (max-width:760px){
+  .nav ul#menu .menu-cta{display:block;padding:10px 24px 16px}
+  .nav ul#menu .menu-cta a{display:block;text-align:center;background:var(--navy);color:#fff;border-radius:999px;padding:12px 20px;font-weight:600;opacity:1}
+  .brand{gap:8px}
+  .brand .names{display:block!important;font-size:.66rem;padding-left:8px;line-height:1.3}
+  .brand .tlac-wrap img{height:26px}
+  .brand .since{font-size:.5rem;letter-spacing:.1em}
+}
+@media (max-width:380px){.brand .names{font-size:.6rem;padding-left:7px}.brand .tlac-wrap img{height:24px}.brand .since{font-size:.45rem}}
+@media (max-width:330px){.brand .names{display:none!important}}
+
+@media (max-width:480px){
+  .reg-top{flex-direction:column;align-items:flex-start;gap:12px}
+  .reg-top b{font-size:1.2rem}
+}
+@media (max-width:400px){
+  .stat{padding:20px 16px}
+  .stat b{font-size:1.75rem;white-space:nowrap}
+  .stat span{font-size:.82rem}
+}
+
+/* PROJECT STATE DROPDOWNS */
+.filters{position:relative;z-index:5}
+.dd{position:relative}
+.dd-btn{display:inline-flex;align-items:center;gap:8px}
+.dd-btn .cnt{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:999px;background:var(--sage-50);color:#3F6652;font-size:.75rem;font-weight:600}
+.dd-btn.active .cnt{background:rgba(255,255,255,.18);color:#fff}
+.dd-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+.dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(30,53,83,.14);padding:6px;z-index:20}
+.dd.open .dd-menu{display:block;animation:pop .15s ease}
+.dd-item{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:10px 12px;border:0;background:none;border-radius:8px;font:500 .92rem Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.dd-item b{min-width:28px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--navy);font-size:.8rem}
+.dd-item:hover,.dd-item:focus-visible{background:var(--sage-50);outline:0}
+.dd-item:hover b{background:var(--surface)}
+.dd-allstates{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px;font-weight:600}
+.sel-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:10px;padding:12px 16px;margin-bottom:18px;color:var(--muted)}
+.sel-bar[hidden]{display:none}
+.sel-bar b{color:var(--navy)}
+.sel-clear{border:0;background:var(--bg);color:var(--navy);font:600 .85rem Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
+.sel-clear:hover{background:var(--sage-50)}
+.state-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.state-grid[hidden],.proj-grid[hidden]{display:none}
+.st-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;cursor:pointer;font:inherit;color:inherit;transition:.2s}
+.st-tile:hover{background:var(--sage-50);border-color:var(--sage-100);transform:translateY(-3px)}
+.st-name{font-weight:600;color:var(--navy);font-size:1rem}
+.st-total{font-family:Fraunces,serif;font-size:2rem;font-weight:600;color:var(--navy);line-height:1.1}
+.st-total small{font-family:Inter,sans-serif;font-size:.85rem;font-weight:500;color:var(--muted)}
+.st-split{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.st-split em{font-style:normal;color:var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.on{background:#6F9C85}.dot.done{background:var(--amber)}
+@media (max-width:980px){.state-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){
+  .filters{gap:6px}
+  .dd-btn{padding:8px 12px;font-size:.85rem}
+  .dd{position:static}
+  .dd-menu{left:0;right:0;top:calc(100% + 8px);min-width:0;max-height:60vh;overflow:auto}
+  .state-grid{gap:10px}.st-tile{padding:16px}.st-total{font-size:1.6rem}
+}
+@media (max-width:980px){.map{height:240px;max-width:560px}}
+
+/* COMPACT CONTACT */
+.contact{padding:56px 0}
+.contact h2{font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:8px}
+.contact .lede{font-size:.95rem;margin-bottom:14px}
+.c-item{gap:12px;padding:12px 0;font-size:.95rem;line-height:1.5}
+.c-item .ic{flex:0 0 34px;height:34px;border-radius:9px}
+.c-item svg{width:17px;height:17px}
+.c-item small{font-size:.7rem;margin-bottom:1px}
+.c-item .dir-btn{margin-top:8px;padding:5px 12px;font-size:.8rem}
+.c-row{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid rgba(255,255,255,.12)}
+.c-row .c-item{border-bottom:0}
+.contact-grid{gap:40px}
+.map{height:230px}
+@media (max-width:980px){.map{height:200px}.contact-grid{gap:20px}}
+@media (max-width:560px){.contact{padding:44px 0}.c-row{grid-template-columns:1fr}.c-row .c-item:first-child{border-bottom:1px solid rgba(255,255,255,.12)}}
+
+/* CAPACITY (People & Equipment) */
+.kpi-band{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;overflow:hidden;color:#fff;
+  background:linear-gradient(100deg,rgba(22,40,63,.96),rgba(30,53,83,.9) 60%,rgba(62,95,88,.88)),url("graderhq.jpg") center/cover;margin-bottom:56px}
+.kpi{padding:30px 24px;border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:6px}
+.kpi:last-child{border-right:0}
+.kpi svg{width:28px;height:28px;stroke:#F0CD8A;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.kpi b{font-family:Fraunces,serif;font-size:2.4rem;font-weight:600;line-height:1}
+.kpi span{color:rgba(255,255,255,.72);font-size:.88rem}
+.cap-title{font-size:1.3rem;margin-bottom:18px;display:flex;justify-content:space-between;align-items:baseline}
+.swipe-hint{display:none;font:500 .8rem Inter,sans-serif;color:var(--muted)}
+.fleet-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.fleet{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:22px 20px;display:flex;flex-direction:column;transition:.25s}
+.fleet:hover{background:var(--sage-50);border-color:var(--sage-100);transform:translateY(-3px)}
+.fleet>svg{width:40px;height:40px;padding:9px;border-radius:11px;background:var(--surface);border:1px solid var(--line);stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:14px}
+.fleet h4{font-family:Fraunces,serif;color:var(--navy);font-size:1.02rem;font-weight:600;line-height:1.25;min-height:2.5em}
+.fleet .ft{font-family:Fraunces,serif;font-size:2rem;color:var(--navy);font-weight:600;line-height:1.1;margin:6px 0 12px}
+.fleet .ft small{font-family:Inter,sans-serif;font-size:.8rem;color:var(--muted);font-weight:500;margin-left:4px}
+.fleet ul{list-style:none;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+.fleet li{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;color:var(--muted)}
+.fleet li b{color:var(--navy);font-weight:600}
+.cap-row{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.wf-card,.qa-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.wf-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
+.wf-card h3,.qa-card h3{font-size:1.15rem}
+.wf-head span{color:var(--muted);font-size:.9rem}.wf-head span b{font-family:Fraunces,serif;color:var(--navy);font-size:1.3rem}
+.wf-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line);gap:2px}
+.wf-bar i{display:block;height:100%}
+.wf-legend{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:18px}
+.wf-legend li{display:flex;gap:9px;align-items:flex-start;font-size:.84rem;color:var(--muted);line-height:1.35}
+.wf-legend li i{flex:0 0 10px;height:10px;border-radius:3px;margin-top:4px}
+.wf-legend li b{display:block;font-family:Fraunces,serif;color:var(--navy);font-size:1.1rem;font-weight:600}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.badges span{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:.84rem;color:var(--ink);font-weight:500}
+.badges svg{width:15px;height:15px;stroke:var(--sage);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.full-toggle{text-align:center;margin-top:28px}
+.btn-outline{background:var(--surface);color:var(--navy);border:1px solid var(--line)}
+.btn-outline:hover{border-color:var(--sage);background:var(--sage-50)}
+.btn-outline svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+.btn-outline[aria-expanded="true"] svg{transform:rotate(180deg)}
+.eq-full{margin-top:20px}
+.eq-full[hidden]{display:none}
+@media (max-width:1100px){.fleet-grid{grid-template-columns:repeat(3,1fr)}.kpi{padding:24px 16px}.kpi b{font-size:1.9rem}.kpi span{font-size:.8rem}}
+@media (max-width:980px){.cap-row{grid-template-columns:1fr}}
+@media (max-width:700px){.fleet-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -24px 24px;padding:4px 24px 12px;scroll-padding:0 24px;-webkit-overflow-scrolling:touch}.fleet{flex:0 0 78%;scroll-snap-align:start}.fleet:hover{transform:none}.fleet h4{min-height:0}.swipe-hint{display:block}.kpi-band{grid-template-columns:1fr 1fr}.kpi{padding:22px 18px;border-right:1px solid rgba(255,255,255,.1)!important;border-bottom:1px solid rgba(255,255,255,.1)}.kpi:nth-child(2n){border-right:0!important}.kpi:first-child{grid-column:1/-1;border-right:0!important}.kpi b{font-size:2rem}.wf-legend{grid-template-columns:1fr 1fr}.kpi-band{margin-bottom:40px}}
+
+
+/* VALUE STRIP (under banner) */
+.vp-grid{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.vp{display:flex;gap:14px;align-items:flex-start;padding:26px 24px;border-right:1px solid var(--line);transition:background .2s}
+.vp:last-child{border-right:0}
+.vp:hover{background:var(--bg)}
+.vp-ic{flex:0 0 44px;height:44px;border-radius:12px;background:var(--amber-soft);display:grid;place-items:center}
+.vp-ic svg{width:22px;height:22px;stroke:#B07F2A;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vp h3{font-family:Fraunces,serif;font-size:1.05rem;font-weight:600;color:var(--navy);line-height:1.25;margin-bottom:5px}
+.vp p{font-size:.86rem;color:var(--muted);line-height:1.5}
+@media (max-width:1100px){.vp-grid{grid-template-columns:1fr 1fr}.vp:nth-child(2){border-right:0}.vp:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media (max-width:560px){.vp-grid{grid-template-columns:1fr}.vp{border-right:0;border-bottom:1px solid var(--line);padding:18px 18px}.vp:last-child{border-bottom:0}.vp-ic{flex-basis:40px;height:40px}}
+/* RESPONSIVE */
+@media (max-width:980px){
+  .svc-grid,.proj-grid{grid-template-columns:1fr 1fr}
+  .about-grid,.res-grid,.contact-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .gallery-grid{grid-template-columns:repeat(2,1fr)}
+  .about-badge{left:16px}
+}
+@media (max-width:760px){
+  section{padding:72px 0}
+  .nav ul{display:none;position:absolute;top:72px;left:0;right:0;background:var(--bg);flex-direction:column;gap:0;border-bottom:1px solid var(--line)}
+  .nav ul.open{display:flex}
+  .nav ul a{display:block;padding:14px 24px}
+  .menu-toggle{display:block}
+  .nav .btn{display:none}
+  .brand .names{display:none}
+  .brand .tt-logo{height:36px}
+  .svc-grid,.proj-grid,.eq-list,.values{grid-template-columns:1fr}
+  .gallery-grid{grid-auto-rows:170px}
+  .gallery-grid figure.wide{grid-column:span 2}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand"><span class="tlac-wrap"><img src="logo.jpg" alt="TLAC logo" data-img="logo"><span class="since">Driving The Economy</span></span><span class="names">TLAC Projexels Pvt. Ltd.<br><em>Highway &amp; Infrastructure Services</em></span></a>
+    <button class="menu-toggle" aria-label="Open menu" onclick="document.getElementById('menu').classList.toggle('open')">&#9776;</button>
+    <ul id="menu">
+      <li><a href="#who-we-are">Who We Are</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#corporate">Corporate</a></li>
+      <li class="menu-cta"><a href="#contact" data-enquire>Get in touch</a></li>
+    </ul>
+    <a href="#contact" class="btn btn-primary" data-enquire>Get in touch</a>
+  </div>
+</header>
+
+<main id="top">
+<div id="view-home">
+<section class="hero">
+  <div class="hero-bg"><video class="hero-video" autoplay muted loop playsinline preload="auto" poster="heroposter.jpg" aria-hidden="true"><source src="hero.mp4" type="video/mp4"></video></div>
+  <div class="wrap">
+    <span class="eyebrow" data-edit="hero.eyebrow">Highways &middot; Infrastructure &middot; Manpower</span>
+    <h1 data-edit="hero.title">Keeping India's highways moving &mdash; <em>Driving The Economy.</em></h1>
+    <p data-edit="hero.text">Incident management, routine highway maintenance, toll-plaza manpower and civil construction for India's leading road developers, delivered on time and to standard.</p>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="vp-grid" data-list="highlights" data-list-edit="h3,p">
+      <div class="vp"><span class="vp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><h3>24/7 Incident Response</h3><p>Patrol vehicles, cranes and ambulances on standby round the clock.</p></div></div>
+      <div class="vp"><span class="vp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span><div><h3>Own Fleet &amp; Crews</h3><p>Our own machines and trained teams for fast, reliable mobilisation.</p></div></div>
+      <div class="vp"><span class="vp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><div><h3>Multi-State Operations</h3><p>Active highway projects across North and Central India.</p></div></div>
+      <div class="vp"><span class="vp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><h3>Quality &amp; Safety First</h3><p>In-house testing and close supervision on every site.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<section id="who-we-are" class="about">
+  <div class="wrap about-grid">
+    <div class="reveal">
+      <span class="eyebrow" data-edit="about.eyebrow">Who we are</span>
+      <h2 data-edit="about.title">A customer-focused partner for infrastructure that can't stop.</h2>
+      <p data-edit="about.p1"><strong>TLAC Projexels Private Limited</strong> is a Palwal, Haryana based company serving national highway operators, toll concessionaires and industrial clients, with a strong, customer-focused approach and a drive for top-class quality.</p>
+      <p data-edit="about.p2">Our team brings more than 25 years of experience in civil construction, the road industry, manpower and security. We pair that experience with creativity and energy to deliver complete, integrated engineering solutions in the best possible time and at the best cost, without compromising quality.</p>
+      <div class="values" data-list="values" data-list-edit="span">
+        <div class="value"><i>&#10003;</i><span>Time-bound, quality-oriented delivery</span></div>
+        <div class="value"><i>&#10003;</i><span>Fairness in every engagement</span></div>
+        <div class="value"><i>&#10003;</i><span>In-house fleet &amp; skilled crews</span></div>
+        <div class="value"><i>&#10003;</i><span>Diversifying across infrastructure</span></div>
+      </div>
+    </div>
+    <div class="about-img reveal">
+      <div class="mosaic">
+        <figure class="m-tall"><img data-img="about.img1" src="toll.jpg" alt="Aerial view of a highway toll plaza"></figure>
+        <figure><img data-img="about.img2" src="maint.jpg" alt="Road maintenance crew in high-visibility vests with a road roller"></figure>
+        <figure><img data-img="about.img3" src="ambblue.jpg" alt="Advanced life support ambulance on a highway"></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services" class="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow" data-edit="services.eyebrow">What we do</span><h2 data-edit="services.title">Services</h2></div>
+      <p class="lede" data-edit="services.text">From the first excavation to round-the-clock highway safety, one partner across the whole life of a project.</p>
+    </div>
+    <div class="svc-grid" data-list="services" data-list-edit="h3,p">
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="11" rx="1"/><path d="M7 9V5h10v4M9 14h6"/></svg></div><h3>Toll Operations</h3><p>Trained manpower for toll collection and security at toll plazas on expressways and BOT/TOT projects.</p></div>
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg></div><h3>Incident Management</h3><p>24/7 highway response with cranes, ambulances and route-patrol vehicles to clear incidents and keep traffic safe.</p></div>
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2"/></svg></div><h3>Road Maintenance &amp; <span style="white-space:nowrap">ARC/Civil Work</span></h3><p>Routine and annual maintenance of highways and service roads, horticulture along medians and verges, plus electrical maintenance along the corridor.</p></div>
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></div><h3>Civil &amp; Structural Works</h3><p>STPs, drains, footpaths, guard rooms, embankments, subgrade and blanket layers, built by our own crews and plant.</p></div>
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg></div><h3>Manpower &amp; Security</h3><p>A deployable workforce of skilled operators, supervisors, security guards and gunmen.</p></div>
+      <div class="svc reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 17h13V7H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/></svg></div><h3>Logistics &amp; Facility Management</h3><p>Material transport, aggregate and boulder supply, plus housekeeping and facility management for industrial sites.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow" data-edit="projects.eyebrow">Track record</span><h2 data-edit="projects.title">Projects</h2></div>
+      <p class="lede" data-edit="projects.text"><span data-count="ongoing">19</span> projects underway and a long list of completed works for India's leading highway developers and EPC contractors.</p>
+    </div>
+    <div class="filters" id="filters">
+      <div class="dd" data-s="all"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">All <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="dd" data-s="on"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Ongoing <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="dd" data-s="done"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Completed <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
+    </div>
+    <div class="sel-bar" id="selBar" hidden><span id="selText"></span><button type="button" class="sel-clear" id="selClear">&times; Clear</button></div>
+    <div class="state-grid" id="stateGrid"></div>
+    <div class="proj-grid" id="projGrid" hidden></div>
+    <div class="more"><button class="btn btn-primary" id="moreBtn">Show all projects</button></div>
+  </div>
+</section>
+
+<div class="clients">
+  <div class="wrap">
+    <p data-edit="clients.title">Trusted by</p>
+    <div class="client-row" data-list="clients" data-list-edit="i">
+      <span><i>IRB Infra Developers</i></span><span><i>Cube Highways</i></span><span><i>Adani Road Transport</i></span><span><i>L&amp;T Construction</i></span><span><i>Sekura</i></span><span><i>Margdarshak Infra</i></span><span><i>NHIT Western Projects</i></span><span><i>Power Mech Projects</i></span><span><i>JWIL Infra</i></span><span><i>Ascendas Firstspace</i></span><span><i>Euler Motors</i></span>
+    </div>
+  </div>
+</div>
+
+<section id="gallery">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow" data-edit="gallery.eyebrow">On site</span><h2 data-edit="gallery.title">Work in the Field</h2></div>
+      <p class="lede" data-edit="gallery.text">A look at our crews, equipment and finished works across project sites.</p>
+    </div>
+    <div class="gallery-grid" data-list="gallery" data-list-edit="figcaption" data-list-sizes="tall,wide">
+      <figure class="tall"><img src="drain2.jpg" alt="Concrete drain construction"><figcaption>Drain construction along the highway</figcaption></figure>
+      <figure class="wide"><img src="field.jpg" alt="Earthwork and subgrade preparation"><figcaption>Earthwork &amp; subgrade preparation</figcaption></figure>
+      <figure><img src="blocks.jpg" alt="Blockwork construction"><figcaption>Blockwork &amp; structures</figcaption></figure>
+      <figure><img src="mixer.jpg" alt="Transit mixer on site"><figcaption>Concreting with our own transit mixers</figcaption></figure>
+      <figure class="tall"><img src="plant.jpg" alt="Batching plant"><figcaption>WMM / pug-mill plant</figcaption></figure>
+      <figure class="tall"><img src="drainpour.jpg" alt="Concreting a drain with a transit mixer" style="object-position:center 40%"><figcaption>Drain concreting with transit mixer</figcaption></figure>
+      <figure class="wide"><img src="rebar.jpg" alt="Box drain reinforcement"><figcaption>Box drain, Delhi Agra Toll Road</figcaption></figure>
+      <figure class="wide"><img src="solar.jpg" alt="Solar panels installed under CSR"><figcaption>CSR: solar for schools &amp; hospitals</figcaption></figure>
+      <figure><img src="footpath.jpg" alt="Finished footpath"><figcaption>Footpath with L-kerb</figcaption></figure>
+      <figure><img src="centre.jpg" alt="Complaint centre construction"><figcaption>Complaint centres, Madhya Pradesh</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="resources" class="resources">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><span class="eyebrow" data-edit="resources.eyebrow">Capacity</span><h2 data-edit="resources.title">People &amp; Equipment</h2></div>
+      <p class="lede" data-edit="resources.text">An owned fleet and a large, skilled workforce let us mobilise quickly and control quality end to end.</p>
+    </div>
+
+    <div class="kpi-band reveal">
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 13.8c2.2.7 3.5 3 3.5 6.2"/></svg><b data-edit="kpi.workforce">1,700+</b><span data-edit="kpi.l1">Workforce on the ground</span></div>
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><b data-count="fleet">127</b><span data-edit="kpi.l2">Owned machines &amp; vehicles</span></div>
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-4h12l2 4v4zM4 16h16M9 5h6M12 3v2"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg><b data-count="rpv">16</b><span data-edit="kpi.l3">Route-patrol vehicles</span></div>
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h2v17M3 21h8M7 5h13l-3 3M16 5v6M14.5 11h3v2a1.5 1.5 0 1 1-3 0"/></svg><b data-count="crane">14</b><span data-edit="kpi.l4">Pick-n-carry cranes</span></div>
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="10" rx="1"/><path d="M16 10h3l2 3v4h-5M9.5 9.5v5M7 12h5"/><circle cx="7" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/></svg><b data-count="amb">12</b><span data-edit="kpi.l5">Ambulances</span></div>
+    </div>
+
+    <h3 class="cap-title reveal">Fleet by capability <span class="swipe-hint">Swipe &rarr;</span></h3>
+    <div class="fleet-grid" id="fleetGrid">
+      <article class="fleet reveal" data-cat="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><h4 data-edit="fleet.ir">Incident Response</h4><b class="ft">0</b><ul></ul></article>
+      <article class="fleet reveal" data-cat="tl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><h4 data-edit="fleet.tl">Transport &amp; Logistics</h4><b class="ft">0</b><ul></ul></article>
+      <article class="fleet reveal" data-cat="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h9l3-4h4v4h-2M4 15v3h16M7 15l2-7h6l1 3"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg><h4 data-edit="fleet.cs">Concrete &amp; Steelworks</h4><b class="ft">0</b><ul></ul></article>
+      <article class="fleet reveal" data-cat="er"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><h4 data-edit="fleet.er">Earthmoving &amp; Road Plant</h4><b class="ft">0</b><ul></ul></article>
+      <article class="fleet reveal" data-cat="pw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg><h4 data-edit="fleet.pw">Power &amp; Site Support</h4><b class="ft">0</b><ul></ul></article>
+    </div>
+
+    <div class="cap-row">
+      <div class="wf-card reveal">
+        <div class="wf-head"><h3>Workforce</h3><span><b id="wfTotal">1,719</b> people</span></div>
+        <div class="wf-bar" id="wfBar" role="img" aria-label="Workforce breakdown by role"></div>
+        <ul class="wf-legend" id="wfLegend"></ul>
+      </div>
+      <div class="qa-card reveal">
+        <h3 data-edit="quality.title">Quality &amp; site support</h3>
+        <div class="badges" data-list="badges" data-list-edit="em">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>In-house road-works testing lab</em></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Cube &amp; beam testing</em></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Total station &amp; 6 auto levels</em></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Sieve &amp; slump test sets</em></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><em>18,000 sq ft shuttering</em></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><em>1,000+ cup-lock &amp; props</em></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="full-toggle"><button type="button" class="btn btn-outline" id="eqToggle" aria-expanded="false" aria-controls="eqFull">View full equipment list <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
+    <div class="panel eq-full" id="eqFull" hidden>
+        <div class="tabs" id="eqTabs">
+          <button class="chip active" data-t="m">Machinery &amp; vehicles</button>
+          <button class="chip" data-t="w">Manpower</button>
+          <button class="chip" data-t="s">Shuttering &amp; scaffolding</button>
+          <button class="chip" data-t="t">Survey &amp; testing</button>
+        </div>
+        <div class="eq-list eq-pane active" data-p="m" data-list="eq-m" data-list-edit="span,b">
+          <div class="eq" data-cat="ir" data-short="Route-patrol vehicles" data-key="rpv"><span>Bolero Camper (RPV)</span><b>16</b></div>
+          <div class="eq" data-cat="tl" data-short="Site &amp; office vehicles"><span>Office vehicles (SUV)</span><b>16</b></div>
+          <div class="eq" data-cat="ir" data-short="Pick-n-carry cranes" data-key="crane"><span>Pick-n-carry cranes 20 &amp; 30 MT</span><b>14</b></div>
+          <div class="eq" data-cat="ir" data-short="Ambulances" data-key="amb"><span>Tata Winger ambulances</span><b>12</b></div>
+          <div class="eq" data-cat="cs" data-short="Concrete vibrators"><span>Concrete vibrators</span><b>12</b></div>
+          <div class="eq" data-cat="tl" data-short="Tractors with trolley"><span>Tractors with trolley</span><b>8</b></div>
+          <div class="eq" data-cat="tl" data-short="Motorbikes"><span>Motorbikes</span><b>7</b></div>
+          <div class="eq" data-cat="cs" data-short="Concrete mixers"><span>Concrete mixing machines</span><b>6</b></div>
+          <div class="eq" data-cat="tl" data-short="Tippers / dumpers"><span>Tippers / dumpers</span><b>4</b></div>
+          <div class="eq" data-cat="cs" data-short="Bar cutting machines"><span>Bar cutting machines</span><b>4</b></div>
+          <div class="eq" data-cat="cs" data-short="Bar bending machines"><span>Bar bending machines</span><b>4</b></div>
+          <div class="eq" data-cat="cs" data-short="Transit mixers"><span>Transit mixers 6 cum</span><b>3</b></div>
+          <div class="eq" data-cat="pw" data-short="DG sets 125/40/30 kVA"><span>D.G. sets (125/40/30 kVA)</span><b>3</b></div>
+          <div class="eq" data-cat="tl" data-short="40&prime; trailers"><span>Trailers 40&prime; (55 T)</span><b>2</b></div>
+          <div class="eq" data-cat="tl" data-short="Water tankers"><span>Water tankers</span><b>2</b></div>
+          <div class="eq" data-cat="er" data-short="Hydraulic excavators"><span>Hydraulic excavators</span><b>2</b></div>
+          <div class="eq" data-cat="er" data-short="Backhoe loaders"><span>Backhoe loaders (CAT 424B)</span><b>2</b></div>
+          <div class="eq" data-cat="er" data-short="Road sweepers"><span>Road sweeping machines</span><b>2</b></div>
+          <div class="eq" data-cat="pw" data-short="DG sets 7.5 kVA"><span>D.G. sets (7.5 kVA)</span><b>2</b></div>
+          <div class="eq" data-cat="er" data-short="Sensor paver"><span>Sensor paver (V&ouml;gele 1400)</span><b>1</b></div>
+          <div class="eq" data-cat="er" data-short="WMM plant"><span>WMM plant (Macons 200 TPH)</span><b>1</b></div>
+          <div class="eq" data-cat="er" data-short="Motor grader"><span>Motor grader</span><b>1</b></div>
+          <div class="eq" data-cat="er" data-short="Wheel loader"><span>Wheel loader</span><b>1</b></div>
+          <div class="eq" data-cat="er" data-short="Rock breaker"><span>Rock breaker</span><b>1</b></div>
+          <div class="eq" data-cat="er" data-short="Soil compactor"><span>Soil compactor (Hamm)</span><b>1</b></div>
+        </div>
+        <div class="eq-list eq-pane" data-p="w" data-list="eq-w" data-list-edit="span,b">
+          <div class="eq" data-w="1500" data-color="#6F8F7E"><span>Field manpower</span><b>1,500+</b></div>
+          <div class="eq" data-w="100" data-color="#D7A246"><span>Skilled manpower / operators</span><b>100</b></div>
+          <div class="eq" data-w="50" data-color="#9DB4C8"><span>Security guards / gunmen</span><b>50</b></div>
+          <div class="eq" data-w="25" data-color="#1E3553"><span>Project managers / senior managers</span><b>25</b></div>
+          <div class="eq" data-w="24" data-color="#3E5F58"><span>Technical skilled personnel</span><b>24</b></div>
+          <div class="eq" data-w="20" data-color="#C9B48A"><span>Supporting staff</span><b>20</b></div>
+        </div>
+        <div class="eq-list eq-pane" data-p="s" data-list="eq-s" data-list-edit="span,b">
+          <div class="eq"><span>Shuttering plates</span><b>18,000 sq ft</b></div>
+          <div class="eq"><span>Tie rods with accessories</span><b>1,200</b></div>
+          <div class="eq"><span>Clamps</span><b>1,000</b></div>
+          <div class="eq"><span>Cup-lock (3 / 2 / 1 m)</span><b>1,000</b></div>
+          <div class="eq"><span>M.S. props (4 / 6 m)</span><b>1,000</b></div>
+          <div class="eq"><span>MS channel 10&prime; / 12&prime;</span><b>250</b></div>
+        </div>
+        <div class="eq-list eq-pane" data-p="t" data-list="eq-t" data-list-edit="span,b">
+          <div class="eq"><span>Auto levels</span><b>6</b></div>
+          <div class="eq"><span>Sieve analysis sets</span><b>4 sets</b></div>
+          <div class="eq"><span>Slump test sets</span><b>4 sets</b></div>
+          <div class="eq"><span>Cube / beam testing machines</span><b>2</b></div>
+          <div class="eq"><span>Total station (South)</span><b>1</b></div>
+          <div class="eq"><span>Full road-works lab set</span><b>1 set</b></div>
+        </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="view-management" hidden>
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="#top">Home</a><span>/</span>Corporate</nav>
+    <h1 data-edit="corp.title">Leadership &amp; Corporate Information</h1>
+    <p data-edit="corp.text">The leadership and registered details of TLAC Projexels Private Limited.</p>
+  </div>
+</section>
+
+<section class="mg-sec">
+  <div class="wrap">
+    <div class="mg-head">
+      <span class="eyebrow" data-edit="board.eyebrow">Leadership</span>
+      <h2 data-edit="board.title">Board of Directors</h2>
+      <p class="lede" data-edit="board.text">Our Board provides strategic direction and oversight, guiding TLAC&rsquo;s growth across highway operations, civil infrastructure and manpower services with a firm commitment to safety, quality and accountability.</p>
+    </div>
+    <div class="board" data-list="directors" data-list-edit="h3,.role,.since-line">
+      <article class="member"><h3>Dhairya Bhardwaj</h3><p class="role">Director</p><p class="since-line">On the board since January 2026</p></article>
+      <article class="member"><h3>Vivek Bhardwaj</h3><p class="role">Director</p><p class="since-line">On the board since January 2026</p></article>
+      <article class="member"><h3>Keshav Bhardwaj</h3><p class="role">Director</p><p class="since-line">On the board since January 2026</p></article>
+      <article class="member"><h3>Ashish Bhardwaj</h3><p class="role">Director</p><p class="since-line">On the board since January 2026</p></article>
+    </div>
+    <div class="mg-head km-head">
+      <h2 data-edit="management.title">Key Management</h2>
+    </div>
+    <div class="board board-3" data-list="management" data-list-edit="h3,.role">
+      <article class="member"><h3>Bhupender Singh</h3><p class="role">Chief Financial Officer</p></article>
+      <article class="member"><h3>Mohit Sehrawat</h3><p class="role">HR / Operations Head</p></article>
+      <article class="member"><h3>Rahul Tanwar</h3><p class="role">Procurement Head</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="mg-sec mg-alt">
+  <div class="wrap">
+    <div class="mg-head">
+      <span class="eyebrow">Corporate</span>
+      <h2 data-edit="company.title">Company Information</h2>
+    </div>
+    <div class="corp-wrap">
+      <div class="registry">
+        <div class="reg-top">
+          <div><small>Legal name</small><b data-edit="corp.name">TLAC Projexels Private Limited</b></div>
+          <span class="pill-active">Active</span>
+        </div>
+        <dl class="reg-grid">
+          <div><dt>Corporate Identification Number (CIN)</dt><dd class="mono-txt" data-edit="corp.cin">U70200HR2026PTC140272</dd></div>
+          <div><dt>Registrar of Companies</dt><dd data-edit="corp.roc">RoC Delhi</dd></div>
+          <div><dt>Date of incorporation</dt><dd data-edit="corp.date">7 January 2026</dd></div>
+          <div><dt>Company type</dt><dd data-edit="corp.type">Private Limited (unlisted)</dd></div>
+          <div class="full"><dt>Registered office</dt><dd data-edit="corp.office">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</dd></div>
+          <div class="full"><dt>Registered email</dt><dd><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></dd></div>
+        </dl>
+      </div>
+      <aside class="group">
+        <h3>Our company</h3>
+        <div class="grp-item"><img src="logo.jpg" alt="TLAC logo" data-img="logo"><div><b>TLAC Projexels Pvt. Ltd.</b><span>Incorporated January 2026</span></div></div>
+        <a href="#contact" data-enquire class="btn btn-primary" style="margin-top:18px;width:100%;justify-content:center">Contact us</a>
+      </aside>
+    </div>
+  </div>
+</section>
+</div>
+
+<section id="contact" class="contact">
+  <div class="wrap contact-grid">
+    <div class="reveal">
+      <span class="eyebrow" data-edit="contact.eyebrow">Contact</span>
+      <h2 data-edit="contact.title">Let's talk about your next project.</h2>
+      <p class="lede" data-edit="contact.text">Whether it's a new highway O&amp;M contract, a toll plaza or a civil package, our team will get back to you promptly.</p>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-edit="contact.address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
+      <div class="c-row"><div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><small>Phone</small><a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a> &nbsp;&middot;&nbsp; <a data-set="phone2" href="tel:+911275242043">01275-242043</a></div></div>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></div></div></div>
+    </div>
+    <div class="map reveal">
+      <iframe title="Office location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India&z=14&output=embed"></iframe>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; <span id="yr"></span> TLAC Projexels Pvt. Ltd. All rights reserved.</span>
+    <span class="legal" data-edit="footer.legal">TLAC Projexels Private Limited &middot; CIN U70200HR2026PTC140272 &middot; RoC Delhi &middot; Registered office: NH-19, Delhi Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</span>
+  </div>
+</footer>
+
+<!-- WhatsApp floating button -->
+<a class="wa-float" href="https://wa.me/918053032139?text=Hi%20TLAC%20Projexels%2C%20I%27d%20like%20to%20enquire%20about%20your%20services." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7a.6.6 0 0 0 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>
+  <span>Chat with us</span>
+</a>
+
+<!-- Enquiry modal -->
+<div class="modal" id="enquiry" role="dialog" aria-modal="true" aria-labelledby="enqTitle" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card">
+    <button class="modal-x" type="button" aria-label="Close" data-close>&times;</button>
+    <div id="enqFormWrap">
+      <span class="eyebrow">Get in touch</span>
+      <h2 id="enqTitle">Send us an enquiry</h2>
+      <p class="modal-sub">Tell us about your project and our team will get back to you, usually within one working day.</p>
+      <form id="enqForm" novalidate>
+        <!-- Web3Forms key: sign up free at web3forms.com with tlacprojexels@gmail.com and paste the key below -->
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="subject" value="New enquiry from TLAC Projexels website">
+        <input type="hidden" name="from_name" value="TLAC Projexels Website">
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+        <div class="f-grid">
+          <label>Full name *<input name="name" required autocomplete="name"></label>
+          <label>Company / organisation<input name="company" autocomplete="organization"></label>
+          <label>Phone *<input name="phone" type="tel" required autocomplete="tel" placeholder="+91"></label>
+          <label>Email *<input name="email" type="email" required autocomplete="email"></label>
+          <label>Service required
+            <select name="service">
+              <option value="">Select a service</option>
+              <option>Toll Operations</option>
+              <option>Incident Management</option>
+              <option>Road Maintenance &amp; ARC/Civil Work</option>
+              <option>Civil &amp; Structural Works</option>
+              <option>Manpower &amp; Security</option>
+              <option>Logistics &amp; Facility Management</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label>Project location<input name="location" placeholder="City / state / highway"></label>
+          <label class="full">Message *<textarea name="message" rows="4" required placeholder="Scope of work, timeline, stretch length or any other details"></textarea></label>
+          <label class="check full"><input type="checkbox" name="wants_profile" value="Yes"> Please send me your company profile</label>
+        </div>
+        <p class="f-err" id="enqErr" role="alert"></p>
+        <button class="btn btn-primary f-submit" type="submit" id="enqBtn">Send enquiry</button>
+        <p class="f-alt">Prefer to talk? Call <a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a> or <a href="https://wa.me/918053032139?text=Hi%20TLAC%20Projexels%2C%20I%27d%20like%20to%20enquire%20about%20your%20services." target="_blank" rel="noopener">WhatsApp us</a>.</p>
+      </form>
+    </div>
+    <div class="f-done" id="enqDone" hidden>
+      <div class="tick">&#10003;</div>
+      <h2>Thank you!</h2>
+      <p>Your enquiry has been sent. Our team will contact you shortly.</p>
+      <button class="btn btn-primary" type="button" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+// ===== Saved content (injected by the server from the editor) =====
+const C=(window.__CONTENT__&&typeof window.__CONTENT__==='object')?window.__CONTENT__:{};
+(function(c){
+  const each=(sel,fn)=>document.querySelectorAll(sel).forEach(fn);
+  const q=v=>String(v).replace(/["\\]/g,'\\$&');
+  Object.entries(c.text||{}).forEach(([k,v])=>each(`[data-edit="${q(k)}"]`,el=>el.innerHTML=v));
+  Object.entries(c.lists||{}).forEach(([k,v])=>each(`[data-list="${q(k)}"]`,el=>el.innerHTML=v));
+  Object.entries(c.images||{}).forEach(([k,v])=>each(`[data-img="${q(k)}"]`,el=>el.src=v));
+})(C);
+const DEFAULT_PROJECTS=[
+ // s: on|done, c: im|toll|civil|fm
+ {n:"Delhi–Amritsar–Katra Expressway, Package 5",l:"Haryana – Punjab",cl:"Margdarshak Infra",d:"Sep 2026",s:"on",c:"im",w:"Incident management, routine maintenance & ARC."},
+ {n:"Salasar Highways – Laseri Toll Plaza",l:"Rajasthan",cl:"Sekura",d:"Oct 2026",s:"on",c:"toll",w:"Incident management plus toll-collection and security manpower."},
+ {n:"Salasar Highways – Dhadhar Toll Plaza",l:"Rajasthan",cl:"Sekura",d:"Oct 2026",s:"on",c:"toll",w:"Incident management plus toll-collection and security manpower."},
+ {n:"Malout–Abohar–Sadhuwali Project",l:"Punjab",cl:"Margdarshak Infra",d:"Jun 2026",s:"on",c:"im",w:"Incident management, routine maintenance & ARC."},
+ {n:"Delhi–Amritsar–Katra Expressway, Package 2",l:"Haryana",cl:"Margdarshak Infra",d:"Jun 2026",s:"on",c:"im",w:"Incident management, routine maintenance & ARC."},
+ {n:"JBHPL – Delhi–Mumbai Expressway",l:"Haryana",cl:"Cube Highways",d:"May 2026",s:"on",c:"im",w:"Incident management services."},
+ {n:"FKJHPL – Delhi–Mumbai Expressway",l:"Haryana",cl:"Cube Highways",d:"May 2026",s:"on",c:"im",w:"Incident management services."},
+ {n:"Ahemadpur Toll Plaza – TOT17",l:"Uttar Pradesh",cl:"IRB",d:"Jan 2026",s:"on",c:"toll",w:"Toll-collection and security manpower."},
+ {n:"Raunahi Toll Plaza – TOT17",l:"Uttar Pradesh",cl:"IRB",d:"Jan 2026",s:"on",c:"toll",w:"Toll-collection and security manpower."},
+ {n:"Ganga Expressway – Group I",l:"Uttar Pradesh",cl:"IRB",d:"Jan 2026",s:"on",c:"toll",w:"Toll-collection and security manpower for 4 toll plazas."},
+ {n:"Ganga Expressway – Group IV",l:"Uttar Pradesh",cl:"Adani Road Transport Ltd.",d:"Feb 2026",s:"on",c:"im",w:"Incident management and routine maintenance."},
+ {n:"Ahmedabad–Vadodara BOT",l:"Gujarat",cl:"IRB",d:"Feb 2026",s:"on",c:"im",w:"Incident management, routine maintenance & ARC."},
+ {n:"Jaipur–Deoli BOT",l:"Rajasthan",cl:"IRB",d:"Feb 2026",s:"on",c:"im",w:"Incident management, routine maintenance & ARC."},
+ {n:"Borkhedi–Wadner–Deodhari–Kelapur (NHIT)",l:"Maharashtra",cl:"NHIT Western Projects Pvt. Ltd.",d:"Jan 2025",s:"on",c:"im",w:"Incident management with service cranes and route-patrol vehicles."},
+ {n:"Gwalior–Jhansi Road – Dagrai Toll Plaza",l:"Madhya Pradesh",cl:"IRB Infra Developers",d:"Apr 2024",s:"on",c:"toll",w:"Toll-collection and security manpower."},
+ {n:"Lalitpur–Sagar–Lakhnadon NH-44 – Malthone Toll Plaza",l:"Madhya Pradesh",cl:"IRB Infra Developers",d:"Apr 2024",s:"on",c:"toll",w:"Toll-collection and security manpower."},
+ {n:"Lalitpur–Sagar–Lakhnadon NH-44 (Km 99–137)",l:"Uttar Pradesh",cl:"IRB Infra Developers",d:"Apr 2024",s:"on",c:"im",w:"Incident management (crane & ambulance), electrical and routine maintenance incl. service road."},
+ {n:"Lalitpur–Sagar–Lakhnadon NH-44 (Km 137–178)",l:"Madhya Pradesh",cl:"IRB Infra Developers",d:"Apr 2024",s:"on",c:"im",w:"Incident management (crane & ambulance), electrical and routine maintenance incl. service road."},
+ {n:"Housekeeping & Facility Management",l:"Haryana",cl:"Euler Motors Pvt. Ltd.",d:"Apr 2024",s:"on",c:"fm",w:"Housekeeping and facility management services."},
+ {n:"Gharaunda Toll Plaza, NH-44 (Panipat–Jalandhar)",l:"Haryana",cl:"Dineshchandra R. Agarwal",d:"Aug 2024",s:"done",c:"toll",w:"Toll-collection and security manpower."},
+ {n:"CSR – Aarush & Topline Logistics Parks",l:"Palwal, Haryana",cl:"Ascendas Firstspace",d:"Jan 2023",s:"done",c:"civil",w:"School repairs, parks, gyms, computers, RO plants, water coolers and solar panels."},
+ {n:"Complaint Centres – Byarma Project",l:"Madhya Pradesh",cl:"JWIL Infra Ltd.",d:"Jun 2023",s:"done",c:"civil",w:"80 complaint-centre-cum-guardrooms with septic tanks and soak pits."},
+ {n:"Agra–Etawah Bypass Six-Laning, NH-2 (123 km)",l:"Uttar Pradesh",cl:"IRB Infra Developers",d:"Feb 2022 – Jan 2023",s:"done",c:"im",w:"Incident management (crane & ambulance), electrical and routine maintenance."},
+ {n:"STP Civil Works, 2.5 MLD",l:"Palwal, Haryana",cl:"Power Mech Projects Ltd.",d:"Oct 2020",s:"done",c:"civil",w:"Civil works for a 2.5 MLD sewage treatment plant."},
+ {n:"Drain & Footpath – Delhi Agra Toll Road",l:"Haryana & Uttar Pradesh",cl:"Cube Highways",d:"Apr 2021 – Jun 2022",s:"done",c:"civil",w:"Box drains in four sizes, GSB/PCC footpaths and L-kerbs."},
+ {n:"Delhi International Airport (ETC-6)",l:"New Delhi",cl:"L&T Construction",d:"May 2019 – May 2020",s:"done",c:"civil",w:"Embankment and subgrade compacted to 95–98% MDD."},
+ {n:"DFCC Blanket Layer (Ch. 97.2–127)",l:"Dayalpur, Haryana",cl:"L&T Construction",d:"Mar 2019 – Mar 2021",s:"done",c:"civil",w:"Pug-mill blanket production, haulage, laying and compaction to 100% lab density."},
+ {n:"Aggregate Transportation – Delhi Agra Road",l:"Rajasthan – Haryana – UP",cl:"L&T Construction",d:"Oct 2015 – Mar 2019",s:"done",c:"fm",w:"Shifting and internal transport of aggregate and mix material, NH-2."},
+ {n:"Boulder Supply – Delhi–Agra Six-Laning",l:"Chhapra, Rajasthan",cl:"L&T Construction (ECC)",d:"Mar 2014 – Dec 2018",s:"done",c:"civil",w:"Drilling, blasting, breaking, loading and transport of 500 mm boulders."}
+];
+let P=Array.isArray(C.projects)?C.projects:DEFAULT_PROJECTS;
+const grid=document.getElementById('projGrid'),moreBtn=document.getElementById('moreBtn'),
+      stateGrid=document.getElementById('stateGrid'),selBar=document.getElementById('selBar'),selText=document.getElementById('selText');
+const STATES=[['Uttar Pradesh',/Uttar Pradesh|\bUP\b/],['Haryana',/Haryana/],['Rajasthan',/Rajasthan/],['Punjab',/Punjab/],
+  ['Madhya Pradesh',/Madhya Pradesh/],['Gujarat',/Gujarat/],['Maharashtra',/Maharashtra/],['Delhi',/Delhi/]];
+const statesOf=loc=>STATES.filter(([,re])=>re.test(loc||'')).map(([n])=>n);
+const LABEL={all:'',on:'ongoing',done:'completed'};
+let selS=null,selState=null,expanded=false;const LIMIT=9;
+const match=(p,s,st)=>(s==='all'||p.s===s)&&(!st||p.st.includes(st));
+const count=(s,st)=>P.filter(p=>match(p,s,st)).length;
+const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const statesFor=s=>STATES.map(([n])=>[n,count(s,n)]).filter(([,c])=>c>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+function buildProjects(){
+P.forEach(p=>{p.s=p.s==='done'?'done':'on';p.st=statesOf(p.l);});
+grid.innerHTML=P.map((p,i)=>`<article class="proj" data-i="${i}">
+ <div class="top"><span class="tag ${p.s}">${p.s==='on'?'Ongoing':'Completed'}</span><span class="date">${esc(p.d)}</span></div>
+ <h4>${esc(p.n)}</h4>
+ <div class="meta"><span>Client: <b>${esc(p.cl)}</b></span><span>${esc(p.l)}</span></div>
+ <p>${esc(p.w)}</p></article>`).join('');
+// build dropdown menus
+document.querySelectorAll('#filters .dd').forEach(dd=>{
+  const s=dd.dataset.s;
+  dd.querySelector('.cnt').textContent=count(s,null);
+  dd.querySelector('.dd-menu').innerHTML=
+    `<button type="button" role="option" class="dd-item dd-allstates" data-state=""><span>All states</span><b>${count(s,null)}</b></button>`+
+    statesFor(s).map(([n,c])=>`<button type="button" role="option" class="dd-item" data-state="${n}"><span>${n}</span><b>${c}</b></button>`).join('');
+});
+// state overview tiles
+stateGrid.innerHTML=STATES.map(([n])=>n).filter(n=>count('all',n)>0).sort((a,b)=>count('all',b)-count('all',a)||a.localeCompare(b)).map(n=>{
+  const on=count('on',n),dn=count('done',n);
+  return `<button type="button" class="st-tile" data-state="${n}"><span class="st-name">${n}</span><span class="st-total">${count('all',n)}<small> project${count('all',n)>1?'s':''}</small></span>
+   <span class="st-split">${on?`<i class="dot on"></i>${on} ongoing`:''}${on&&dn?'<em>·</em>':''}${dn?`<i class="dot done"></i>${dn} completed`:''}</span></button>`;}).join('');
+// keep headline numbers in sync with the project list
+const onList=P.filter(p=>p.s==='on');const stSet=new Set(onList.flatMap(p=>p.st));
+document.querySelectorAll('[data-count="ongoing"]').forEach(e=>e.textContent=onList.length);
+document.querySelectorAll('[data-count="ongoing-states"]').forEach(e=>e.textContent=stSet.size);
+if(typeof render==='function')render();
+}
+function closeMenus(except){document.querySelectorAll('#filters .dd').forEach(dd=>{if(dd!==except){dd.classList.remove('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded','false');}});}
+function render(){
+  const active=selS!==null;
+  stateGrid.hidden=active; grid.hidden=!active; selBar.hidden=!active;
+  document.querySelectorAll('#filters .dd').forEach(dd=>dd.querySelector('.dd-btn').classList.toggle('active',dd.dataset.s===selS));
+  if(!active){moreBtn.parentElement.style.display='none';return;}
+  const total=count(selS,selState);
+  const kind=LABEL[selS];
+  selText.innerHTML=`<b>${total}</b> ${kind?kind+' ':''}project${total===1?'':'s'}${selState?` in <b>${selState}</b>`:' across all states'}`;
+  let shown=0;
+  grid.querySelectorAll('.proj').forEach(el=>{
+    const ok=match(P[+el.dataset.i],selS,selState); const vis=ok&&(expanded||shown<LIMIT);
+    el.classList.toggle('hide',!vis); if(vis)shown++;
+  });
+  moreBtn.parentElement.style.display=total>LIMIT?'':'none';
+  moreBtn.textContent=expanded?'Show fewer':`Show all ${total} projects`;
+}
+function choose(s,state){selS=s;selState=state||null;expanded=false;closeMenus();render();}
+document.getElementById('filters').addEventListener('click',e=>{
+  const item=e.target.closest('.dd-item');
+  if(item){choose(item.closest('.dd').dataset.s,item.dataset.state);return;}
+  const btn=e.target.closest('.dd-btn');if(!btn)return;
+  const dd=btn.closest('.dd'),open=!dd.classList.contains('open');
+  closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
+});
+stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
+document.getElementById('selClear').addEventListener('click',()=>{selS=null;selState=null;render();});
+document.addEventListener('click',e=>{if(!e.target.closest('#filters .dd'))closeMenus();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
+// capacity: totals from the equipment list
+function recalcCapacity(){const rows=[...document.querySelectorAll('.eq-pane[data-p=m] .eq')].map(r=>({cat:r.dataset.cat,key:r.dataset.key,short:r.dataset.short||r.querySelector('span').textContent,n:parseInt(r.querySelector('b').textContent.replace(/[^0-9]/g,''))||0}));
+  const total=rows.reduce((a,r)=>a+r.n,0);
+  document.querySelectorAll('[data-count="fleet"]').forEach(e=>e.textContent=total);
+  rows.filter(r=>r.key).forEach(r=>document.querySelectorAll(`[data-count="${r.key}"]`).forEach(e=>e.textContent=r.n));
+  document.querySelectorAll('#fleetGrid .fleet').forEach(card=>{const rs=rows.filter(r=>r.cat===card.dataset.cat).sort((a,b)=>b.n-a.n);
+    const t=rs.reduce((a,r)=>a+r.n,0);card.querySelector('.ft').innerHTML=`${t}<small>unit${t===1?'':'s'}</small>`;
+    card.querySelector('ul').innerHTML=rs.slice(0,4).map(r=>`<li><span>${esc(r.short)}</span><b>${r.n}</b></li>`).join('')+(rs.length>4?`<li><span>+ ${rs.length-4} more type${rs.length-4===1?'':'s'}</span></li>`:'');});
+  const PAL=['#6F8F7E','#D7A246','#9DB4C8','#1E3553','#3E5F58','#C9B48A'];
+  const w=[...document.querySelectorAll('.eq-pane[data-p=w] .eq')].map((r,i)=>({l:r.querySelector('span').textContent,t:r.querySelector('b').textContent,v:parseInt(r.querySelector('b').textContent.replace(/[^0-9]/g,''))||+r.dataset.w||0,c:/^#[0-9a-f]{3,6}$/i.test(r.dataset.color||'')?r.dataset.color:PAL[i%PAL.length]}));
+  const wt=w.reduce((a,x)=>a+x.v,0)||1;document.getElementById('wfTotal').textContent=wt.toLocaleString('en-IN');
+  document.getElementById('wfBar').innerHTML=w.map(x=>`<i style="flex:${Math.max(x.v/wt*100,2.2)} 0 0;background:${x.c}" title="${esc(x.l)}: ${esc(x.t)}"></i>`).join('');
+  document.getElementById('wfLegend').innerHTML=w.map(x=>`<li><i style="background:${x.c}"></i><span><b>${esc(x.t)}</b>${esc(x.l)}</span></li>`).join('');
+}
+buildProjects();recalcCapacity();
+(function(){
+  const tg=document.getElementById('eqToggle'),full=document.getElementById('eqFull');
+  tg.addEventListener('click',()=>{const open=full.hidden;full.hidden=!open;tg.setAttribute('aria-expanded',open);
+    tg.firstChild.textContent=open?'Hide full equipment list ':'View full equipment list ';if(open)full.scrollIntoView({behavior:'smooth',block:'nearest'});});
+})();
+moreBtn.onclick=()=>{expanded=!expanded;render();if(!expanded)document.getElementById('projects').scrollIntoView()};
+render();
+document.getElementById('eqTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  document.querySelectorAll('#eqTabs .chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');
+  document.querySelectorAll('.eq-pane').forEach(p=>p.classList.toggle('active',p.dataset.p===b.dataset.t));
+});
+document.querySelectorAll('#menu a').forEach(a=>a.onclick=()=>document.getElementById('menu').classList.remove('open'));
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+const vHome=document.getElementById('view-home'),vMg=document.getElementById('view-management');
+function route(){
+  const OLD={'#about':'#who-we-are','#management':'#corporate'};
+  if(OLD[location.hash]){history.replaceState(null,'',OLD[location.hash]);}
+  const hash=location.hash||'#top', isMg=hash==='#corporate';
+  vHome.hidden=isMg; vMg.hidden=!isMg;
+  document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('current',isMg&&a.getAttribute('href')==='#corporate'));
+  if(isMg){window.scrollTo(0,0);vMg.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));}
+  else{const t=document.querySelector(hash);if(t&&hash!=='#top')setTimeout(()=>t.scrollIntoView(),0);else if(hash==='#top')window.scrollTo(0,0);}
+}
+window.addEventListener('hashchange',route);route();
+
+// ===== Enquiry form =====
+const modal=document.getElementById('enquiry'),form=document.getElementById('enqForm'),
+      errEl=document.getElementById('enqErr'),btn=document.getElementById('enqBtn'),
+      wrap=document.getElementById('enqFormWrap'),done=document.getElementById('enqDone');
+let TO_EMAIL='tlacprojexels@gmail.com';
+// ===== Contact settings (phone, WhatsApp, email, map) =====
+function readSettings(){
+  const t=sel=>{const e=document.querySelector(sel);return e?e.textContent.trim():'';};
+  const wa=document.querySelector('a[href*="wa.me/"]');
+  const mp=document.querySelector('.map iframe');
+  return {phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),
+    whatsapp:wa?(wa.href.match(/wa\.me\/(\d+)/)||[])[1]||'':'',
+    mapAddress:mp?decodeURIComponent((mp.src.match(/[?&]q=([^&]*)/)||[])[1]||''):''};
+}
+function applySettings(s){
+  if(!s)return;
+  const tel=v=>'tel:'+String(v).replace(/[^\d+]/g,'');
+  ['phone1','phone2'].forEach(k=>{if(s[k]!=null)document.querySelectorAll(`[data-set="${k}"]`).forEach(a=>{a.textContent=s[k];a.href=tel(s[k]);a.hidden=!s[k];});});
+  if(s.email){TO_EMAIL=s.email;document.querySelectorAll('[data-set="email"]').forEach(a=>{a.textContent=s.email;a.href='mailto:'+s.email;});}
+  if(s.whatsapp){const n=String(s.whatsapp).replace(/\D/g,'');document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+n));}
+  if(s.mapAddress){const q=encodeURIComponent(s.mapAddress);
+    document.querySelectorAll('.map iframe').forEach(f=>f.src=`https://maps.google.com/maps?q=${q}&z=14&output=embed`);
+    document.querySelectorAll('.dir-btn').forEach(a=>a.href=`https://www.google.com/maps/dir/?api=1&destination=${q}`);}
+}
+applySettings(C.settings);
+let lastFocus=null;
+function openEnq(e){ if(e)e.preventDefault(); lastFocus=document.activeElement; wrap.hidden=false; done.hidden=true; errEl.textContent='';
+  modal.hidden=false; document.body.style.overflow='hidden'; setTimeout(()=>form.querySelector('input[name=name]').focus(),50);
+  document.getElementById('menu').classList.remove('open'); }
+function closeEnq(){ modal.hidden=true; document.body.style.overflow=''; if(lastFocus)lastFocus.focus(); }
+document.querySelectorAll('[data-enquire]').forEach(b=>b.addEventListener('click',openEnq));
+modal.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeEnq));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeEnq();});
+form.addEventListener('submit',async e=>{
+  e.preventDefault(); errEl.textContent='';
+  let ok=true;
+  form.querySelectorAll('[required]').forEach(f=>{const bad=!f.value.trim()||(f.type==='email'&&!/^\S+@\S+\.\S+$/.test(f.value));f.classList.toggle('invalid',bad);if(bad)ok=false;});
+  if(!ok){errEl.textContent='Please fill in the highlighted fields.';return;}
+  const data=Object.fromEntries(new FormData(form));
+  const key=data.access_key||'';
+  if(!key||key.startsWith('YOUR_')){
+    // No form service connected yet: open the visitor's email app with the enquiry pre-filled
+    const body=`Name: ${data.name}\nCompany: ${data.company||'-'}\nPhone: ${data.phone}\nEmail: ${data.email}\nService: ${data.service||'-'}\nLocation: ${data.location||'-'}\nWants company profile: ${data.wants_profile?'Yes':'No'}\n\n${data.message}`;
+    location.href=`mailto:${TO_EMAIL}?subject=${encodeURIComponent('Website enquiry from '+data.name)}&body=${encodeURIComponent(body)}`;
+    wrap.hidden=true; done.hidden=false; form.reset(); return;
+  }
+  btn.disabled=true; btn.textContent='Sending…';
+  try{
+    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
+    const j=await r.json();
+    if(j.success){wrap.hidden=true;done.hidden=false;form.reset();}
+    else throw new Error(j.message||'Failed');
+  }catch(err){const ph=document.querySelector('[data-set="phone1"]');errEl.innerHTML='Sorry, something went wrong. Please call '+(ph?ph.outerHTML:'us')+' or email '+esc(TO_EMAIL)+'.';}
+  finally{btn.disabled=false;btn.textContent='Send enquiry';}
+});
+form.querySelectorAll('[required]').forEach(f=>f.addEventListener('input',()=>f.classList.remove('invalid')));
+
+(function(){const v=document.querySelector('.hero-video');if(!v)return;v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');
+  const go=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{});};
+  if(v.readyState>=2)go();else v.addEventListener('loadeddata',go,{once:true});
+  document.addEventListener('touchstart',go,{once:true,passive:true});})();
+
+// ===== Edit mode: open the site with ?edit to load the editor =====
+window.TLAC={content:C,getProjects:()=>P.map(({st,...p})=>p),setProjects:list=>{P=list;buildProjects();},
+  recalcCapacity,readSettings,applySettings,statesOf};
+if(/[?&]edit\b/.test(location.search)){const s=document.createElement('script');s.src='/editor.js?v=1';document.body.appendChild(s);}
+</script>
+</body>
+</html>
