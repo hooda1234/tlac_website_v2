@@ -517,19 +517,34 @@
     // Projects button inside the Projects section
     const ph = $('#projects .sec-head');
     if (ph) { const b = h('<button class="tl-btn primary tl-proj-btn" type="button" style="align-self:center">✎ Edit projects (add, remove, mark completed)</button>'); b.onclick = openProjects; ph.appendChild(b); }
-    // Fleet cards are built from the full equipment list: give each a button that jumps to its rows there
-    $$('#fleetGrid .fleet').forEach(card => {
-      const b = h('<button type="button" class="tl-fleet-edit" title="Add, remove or change the items in this card">✎ Edit these items</button>');
-      b.onclick = () => {
-        const tab = $('#eqTabs [data-t=m]'); if (tab) tab.click();
-        const pane = $('.eq-pane[data-p=m]'); if (!pane) return;
-        const rows = $$(`.eq[data-cat="${card.dataset.cat}"]`, pane);
-        (rows[0] || pane).scrollIntoView({ behavior: 'smooth', block: 'center' });
-        rows.forEach(r => { r.classList.remove('tl-flash'); void r.offsetWidth; r.classList.add('tl-flash'); setTimeout(() => r.classList.remove('tl-flash'), 1500); });
-        toast('Change names and numbers here. To add an item to this card, point at one of its rows and click “+ Add similar”.', false, 6000);
-      };
-      card.appendChild(b);
-    });
+    // Capacity cards are built from (or summarise) the full equipment list: give each a button that jumps to its rows there
+    const jumpTo = (tabKey, rowSel, msg) => {
+      const tab = $(`#eqTabs [data-t=${tabKey}]`); if (tab) tab.click();
+      const pane = $(`.eq-pane[data-p=${tabKey}]`); if (!pane) return;
+      const rows = $$(rowSel, pane);
+      (rows[0] || pane).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      rows.forEach(r => { r.classList.remove('tl-flash'); void r.offsetWidth; r.classList.add('tl-flash'); setTimeout(() => r.classList.remove('tl-flash'), 1500); });
+      toast(msg, false, 6500);
+    };
+    const addJumpButton = (card, label, title, onClick) => {
+      if (!card) return;
+      const b = h(`<button type="button" class="tl-fleet-edit" title="${esc(title)}">${esc(label)}</button>`);
+      b.onclick = onClick; card.appendChild(b); return b;
+    };
+    $$('#fleetGrid .fleet').forEach(card => addJumpButton(card, '✎ Edit these items', 'Add, remove or change the items in this card', () =>
+      jumpTo('m', `.eq[data-cat="${card.dataset.cat}"]`, 'Change names and numbers here. To add an item to this card, point at one of its rows and click “+ Add similar”.')));
+    addJumpButton($('.wf-card'), '✎ Edit workforce numbers', 'The bar, the groups and the total come from the Manpower list', () =>
+      jumpTo('w', '.eq', 'Change the groups and numbers here: the bar, the legend and the total update by themselves. Use “+ Add similar” to add a group.'));
+    const qa = $('.qa-card');
+    if (qa) {
+      const wrap = h('<div style="display:flex;gap:8px;flex-wrap:wrap"></div>');
+      qa.appendChild(wrap);
+      [['t', '✎ Survey & testing list'], ['s', '✎ Shuttering list']].forEach(([k, label]) => {
+        const b = addJumpButton(wrap, label, 'Open this list in the full equipment list', () =>
+          jumpTo(k, '.eq', 'Edit the full list here. The chips above are typed in separately: click a chip to change its text, or point at it for “+ Add similar” and “✕ Remove”.'));
+        b.style.marginTop = '14px';
+      });
+    }
     // Equipment list opens so it can be edited
     const eq = $('#eqFull'), tg = $('#eqToggle'); if (eq && eq.hidden) { eq.hidden = false; tg.setAttribute('aria-expanded', 'true'); tg.firstChild.textContent = 'Hide full equipment list '; }
 
