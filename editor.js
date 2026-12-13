@@ -17,7 +17,11 @@
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 
-  let token = sessionStorage.getItem(TOKEN_KEY) || '';
+  // Ask for the password every time the editor page is opened or refreshed: the login is kept
+  // only in memory, never in the browser's storage.
+  try { sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(LOGIN_AT_KEY); } catch (e) {}
+  let token = '';
+  let loginAt = 0;
   let dirty = false, started = false;
   let settings = null, projectsChanged = false, settingsChanged = false;
   const snapshot = { text: {}, lists: {}, images: {} };
@@ -107,10 +111,10 @@
 
   function tokenValid(t) {
     const exp = Number(String(t).split('.')[0]);
-    const at = Number(sessionStorage.getItem(LOGIN_AT_KEY) || 0);
+    const at = loginAt;
     return exp > Date.now() + 60000 && at > 0 && Date.now() - at < SESSION_MS;
   }
-  function logout() { token = ''; sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(LOGIN_AT_KEY); }
+  function logout() { token = ''; loginAt = 0; }
 
   async function api(path, opts = {}) {
     if (!tokenValid(token)) { logout(); showLogin('For safety you are logged out after 2 hours. Log in again, then press Save again. Your changes are still on the page.'); throw new Error('Please log in again.'); }
@@ -164,7 +168,7 @@
         const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: input.value }) });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j.error || 'Login failed (' + res.status + ')');
-        token = j.token; sessionStorage.setItem(TOKEN_KEY, token); sessionStorage.setItem(LOGIN_AT_KEY, String(Date.now()));
+        token = j.token; loginAt = Date.now();
         delete ov.dataset.locked; ov.remove();
         if (!started) start();
       } catch (ex) { err.textContent = ex.message === 'Failed to fetch' ? 'Could not reach the server.' : ex.message; }
