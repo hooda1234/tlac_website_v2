@@ -36,6 +36,11 @@
   .tl-editing [contenteditable="true"]:hover{outline-color:#D7A246;background:rgba(215,162,70,.07)}
   .tl-editing [contenteditable="true"]:focus{outline:2px solid #D7A246;background:rgba(215,162,70,.1)}
   .tl-editing [data-count]{outline:none!important}
+  .tl-editing [data-set],.tl-editing a.tl-contact{outline:1.5px dashed rgba(111,143,126,.55);outline-offset:3px;border-radius:3px;cursor:pointer;transition:outline-color .15s,background .15s}
+  .tl-editing [data-set]:hover,.tl-editing a.tl-contact:hover{outline-color:#D7A246;background:rgba(215,162,70,.1)}
+  .tl-flash-in{animation:tlFlashIn 1.6s ease}
+  @keyframes tlFlashIn{0%,40%{box-shadow:0 0 0 3px #D7A246}100%{box-shadow:0 0 0 0 rgba(215,162,70,0)}}
+  .tl-check{display:flex;gap:8px;align-items:center;font-size:13px;margin:-4px 0 14px;cursor:pointer}
   .tl-editing img.tl-img{cursor:pointer}
   .tl-editing .client-row .c-logo:not([src]){display:block;width:28px;height:28px;border:1.5px dashed #6F8F7E;border-radius:7px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F8F7E' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/14px no-repeat}
   .tl-editing .client-row .c-logo{filter:none;opacity:1}
@@ -332,6 +337,11 @@
       if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay')) return;
       const img = e.target.closest('img');
       if (img && imgs.has(img)) { e.preventDefault(); e.stopPropagation(); imgTarget = img; fileInput.click(); return; }
+      const contact = e.target.closest('[data-set],a[href*="wa.me/"]');
+      if (contact) {
+        e.preventDefault(); e.stopPropagation();
+        openSettings(contact.dataset.set || 'whatsapp'); return;
+      }
       if (e.target.closest('[contenteditable="true"]') && e.target.closest('a')) e.preventDefault();
     }, true);
 
@@ -449,18 +459,37 @@
   }
 
   /* ---------------------------------------------------------------- contact details panel */
-  function openSettings() {
+  function openSettings(focusKey) {
+    const digits = v => String(v || '').replace(/\D/g, '');
+    const waFromPhone = v => { let d = digits(v).replace(/^0+/, ''); if (d.length === 10) d = '91' + d; return d; };
     const f = [['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
-      ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email', 'name@example.com'],
+      ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email (also receives the "Get in touch" enquiries)', 'name@example.com'],
       ['mapAddress', 'Address shown on the map', 'Pappan Plaza, Palwal, Haryana']];
-    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and map link on the site. To change the address <i>text</i>, click it on the page.</p>
-      ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"></label>`).join('')}</div>`);
+    let linked = !settings.whatsapp || digits(settings.whatsapp) === waFromPhone(settings.phone1);
+    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and map link on the site, including the green WhatsApp button and the "Get in touch" form. To change the address <i>text</i>, click it on the page.</p>
+      ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k === 'email' ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}></label>`
+        + (k === 'whatsapp' ? `<label class="tl-check"><input type="checkbox" data-link${linked ? ' checked' : ''}> WhatsApp uses the main phone number</label>` : '')).join('')}</div>`);
+    const waIn = $('[data-k="whatsapp"]', body);
+    const syncWa = () => {
+      waIn.disabled = linked; waIn.style.opacity = linked ? '.6' : '';
+      if (linked) { const w = waFromPhone(settings.phone1); if (w && w !== settings.whatsapp) { settings.whatsapp = w; waIn.value = w; T.applySettings(settings); settingsChanged = true; markDirty(); } }
+    };
     body.addEventListener('input', e => {
       const k = e.target.dataset.k; if (!k) return;
-      settings[k] = e.target.value.trim(); T.applySettings(settings); settingsChanged = true; markDirty();
+      settings[k] = e.target.value.trim();
+      if (k === 'whatsapp') settings[k] = digits(settings[k]);
+      T.applySettings(settings); settingsChanged = true; markDirty();
+      if (k === 'phone1') syncWa();
     });
+    body.addEventListener('change', e => { if (e.target.matches('[data-link]')) { linked = e.target.checked; syncWa(); if (!linked) waIn.focus(); } });
+    syncWa();
     const done = h('<button class="tl-btn primary" type="button">Done</button>'); done.onclick = closePanel;
     panel('Contact details', body, [done]);
+    const target = focusKey && $(`[data-k="${focusKey}"]`, body);
+    if (target) {
+      const el = target.disabled ? $('[data-link]', body) : target;
+      setTimeout(() => { el.focus(); if (el.select) el.select(); target.classList.add('tl-flash-in'); target.scrollIntoView({ block: 'center' }); }, 60);
+    }
   }
 
   /* ---------------------------------------------------------------- history panel */
@@ -517,6 +546,7 @@
     $$('[data-edit]').forEach(makeEditable);
     $$('[data-list]').forEach(list => listItems(list).forEach(item => prepareItem(item, list.dataset.listEdit)));
     $$('img[data-img]').forEach(makeImg);
+    $$('a[href*="wa.me/"]').forEach(a => a.classList.add('tl-contact'));
 
     // Projects button inside the Projects section
     const ph = $('#projects .sec-head');
