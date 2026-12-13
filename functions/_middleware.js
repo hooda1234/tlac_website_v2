@@ -10,16 +10,25 @@ export async function onRequest(ctx) {
     return ctx.next();
   }
 
-  const secret = String(env.EDIT_PATH || '').trim().replace(/^\/+|\/+$/g, '');
-  const editPath = secret ? '/' + secret : '';
-  const path = url.pathname;
+  // Forgiving match: only letters, digits, - and _ count; capitals, spaces, slashes, "?" and a pasted
+  // full link are all ignored. Works as /words and as /?words.
+  const norm = (v) => { let t = String(v || ''); try { t = decodeURIComponent(t); } catch (e) {} return t.toLowerCase().replace(/[^a-z0-9_-]/g, ''); };
+  let raw = String(env.EDIT_PATH || '').trim();
+  if (/^https?:\/\//i.test(raw)) { try { const u = new URL(raw); raw = u.pathname + u.search; } catch (e) {} }
+  const secret = norm(raw);
+  const useSecret = secret.length >= 6;
+  const pathKey = norm(url.pathname);
+  const queryKey = norm(url.search);
 
   // The secret address with a trailing slash: send it to the address without one (keeps photo links working).
-  if (editPath && path === editPath + '/') {
-    return Response.redirect(new URL(editPath + url.search + url.hash, url).toString(), 302);
+  if (useSecret && pathKey === secret && url.pathname.endsWith('/')) {
+    return Response.redirect(new URL('/' + secret + url.hash, url).toString(), 302);
   }
 
-  const editing = editPath ? path === editPath : url.searchParams.has('edit');
+  const editing = useSecret
+    ? (pathKey === secret || (url.pathname === '/' && queryKey === secret))
+    : url.searchParams.has('edit');
+  const editPath = useSecret;
 
   // Ask for a full response (not "304 Not Modified") so the saved content is always added.
   const headers = new Headers(request.headers);
