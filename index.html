@@ -507,6 +507,21 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
   .gallery-grid{grid-auto-rows:170px}
   .gallery-grid figure.wide{grid-column:span 2}
 }
+
+/* ===== Section rhythm: sections alternate white / soft mist, cards always contrast with their section ===== */
+:root{--card-shadow:0 1px 2px rgba(22,40,63,.04),0 8px 24px -14px rgba(22,40,63,.18);--card-shadow-hover:0 2px 4px rgba(22,40,63,.05),0 18px 36px -16px rgba(22,40,63,.28)}
+.about,#projects,#gallery,.mg-alt{background:var(--surface)}
+.services,.clients,.resources,.mg-sec:not(.mg-alt){background:var(--bg)}
+/* white cards with a soft shadow on mist sections */
+.services .svc,.resources .fleet,.resources .wf-card,.resources .qa-card,.resources .panel,.mg-sec:not(.mg-alt) .member{background:var(--surface);box-shadow:var(--card-shadow)}
+.resources .fleet:hover{background:var(--surface);box-shadow:var(--card-shadow-hover)}
+.resources .fleet>svg,.resources .qa-card .badges span{background:var(--bg)}
+.clients .client-row span{background:var(--surface)}
+.clients .client-row span:hover{box-shadow:var(--card-shadow)}
+/* soft mist cards with a hairline on white sections */
+#projects .st-tile,#projects .proj,#projects .sel-bar{background:var(--bg)}
+#projects .st-tile:hover{background:var(--sage-50)}
+#projects .proj:hover{background:var(--surface);box-shadow:var(--card-shadow-hover)}
 </style>
 </head>
 <body>
