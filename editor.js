@@ -31,6 +31,9 @@
   .tl-editing [contenteditable="true"]:focus{outline:2px solid #D7A246;background:rgba(215,162,70,.1)}
   .tl-editing [data-count]{outline:none!important}
   .tl-editing img.tl-img{cursor:pointer}
+  .tl-editing .client-row .c-logo:not([src]){display:block;width:28px;height:28px;border:1.5px dashed #6F8F7E;border-radius:7px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236F8F7E' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center/14px no-repeat}
+  .tl-editing .client-row .c-logo{filter:none;opacity:1}
+  .tl-editing .client-row span.has-logo i{position:static;width:auto;height:auto;clip:auto}
   .tl-editing img.tl-img:hover{outline:3px solid #D7A246;outline-offset:-3px;filter:brightness(.92)}
   .tl-flash{animation:tlflash 1.4s ease}
   @keyframes tlflash{0%,40%{box-shadow:0 0 0 4px #D7A246}100%{box-shadow:0 0 0 4px rgba(215,162,70,0)}}
@@ -179,7 +182,7 @@
 
   function makeImg(img) {
     if (imgs.has(img)) return;
-    imgs.add(img); img.classList.add('tl-img'); img.title = 'Click to replace this photo';
+    imgs.add(img); img.classList.add('tl-img'); img.title = img.classList.contains('c-logo') ? 'Click to add or change this logo' : 'Click to replace this photo';
   }
 
   function prepareItem(item, sel) {
@@ -195,6 +198,7 @@
     <button data-m="next" title="Move later">▶</button>
     <button data-m="dup" title="Add another one like this">＋ Add similar</button>
     <button data-m="size" title="Change photo size">⤢ Size</button>
+    <button data-m="nologo" title="Show the name instead of a logo">Remove logo</button>
     <button data-m="del" class="del" title="Remove">✕ Remove</button>
   </div>`);
   let current = null, hideTimer = null;
@@ -205,6 +209,7 @@
     if (!list || !list.hasAttribute('data-list') || !item.offsetParent) return;
     current = item;
     $('[data-m=size]', itembar).style.display = list.dataset.listSizes ? '' : 'none';
+    $('[data-m=nologo]', itembar).style.display = item.querySelector('img.c-logo[src]') ? '' : 'none';
     itembar.style.display = 'flex';
     if (matchMedia('(pointer:coarse)').matches) {
       // Touch screens: dock the card toolbar just above the bottom bar so it never covers the card.
@@ -252,6 +257,10 @@
       if (next) item.classList.add(next);
       toast('Size: ' + ({ '': 'normal', tall: 'tall', wide: 'wide' }[next] || next), false, 1500);
     }
+    else if (m === 'nologo') {
+      const lg = item.querySelector('img.c-logo'); if (lg) { lg.removeAttribute('src'); lg.alt = ''; }
+      item.classList.remove('has-logo'); toast('Logo removed. The name will show instead.', false, 2000);
+    }
     else if (m === 'del') {
       if (listItems(list).length <= 1) { toast('This is the last one, so it can’t be removed. Change its text instead.', true); return; }
       if (!confirm('Remove this item?')) return;
@@ -288,6 +297,7 @@
       const j = await api('/api/upload', { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
       const key = img.dataset.img;
       (key ? $$(`[data-img="${key}"]`) : [img]).forEach(x => { x.src = j.url; });
+      if (img.classList.contains('c-logo')) { const chip = img.closest('span'); if (chip) { chip.classList.add('has-logo'); img.alt = (chip.querySelector('i') || chip).textContent.trim(); } }
       markDirty(); toast('Photo replaced. Press “Save & publish” to make it live.');
     } catch (ex) { toast(ex.message, true, 6000); }
   });

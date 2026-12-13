@@ -150,9 +150,23 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 .clients{padding:56px 0;background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .clients p{text-align:center;color:var(--muted);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;margin-bottom:22px}
 .client-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}
-.client-row span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:600;color:var(--navy);font-size:.92rem;cursor:default;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.client-row span{position:relative;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-weight:600;color:var(--navy);font-size:.92rem;cursor:default;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
 .client-row i,.badges em{font-style:normal}
 .client-row span:hover{background:var(--sage-50);color:var(--navy);border-color:var(--sage-100);transform:translateY(-3px)}
+/* client logos */
+.client-row .c-logo{display:none;height:30px;width:auto;max-width:130px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .25s,opacity .25s}
+.client-row .c-logo[src]{display:block}
+.client-row span.has-logo{background:#fff;padding:9px 24px}
+.client-row span.has-logo:hover .c-logo{filter:none;opacity:1}
+.client-row span.has-logo i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* sliding strip */
+.marquee{position:relative;width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;padding:6px 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mq-track{display:flex;width:max-content;animation:mqslide var(--mq-dur,45s) linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-track .client-row{flex-wrap:nowrap;justify-content:flex-start;gap:14px;padding-right:14px}
+@keyframes mqslide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:560px){.client-row span{padding:8px 16px;font-size:.85rem}.client-row .c-logo{height:24px;max-width:100px}.client-row span.has-logo{padding:8px 18px}}
 
 /* GALLERY */
 .gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:14px;grid-auto-flow:dense}
@@ -1007,6 +1021,27 @@ function recalcCapacity(){const rows=[...document.querySelectorAll('.eq-pane[dat
   document.getElementById('wfLegend').innerHTML=w.map(x=>`<li><i style="background:${x.c}"></i><span><b>${esc(x.t)}</b>${esc(x.l)}</span></li>`).join('');
 }
 buildProjects();recalcCapacity();
+// ===== Clients: logos + sliding strip =====
+(function(){
+  const row=document.querySelector('.client-row'); if(!row) return;
+  row.querySelectorAll(':scope > span').forEach(s=>{
+    let img=s.querySelector('img.c-logo');
+    if(!img){img=document.createElement('img');img.className='c-logo';img.alt='';s.insertBefore(img,s.firstChild);}
+    const name=(s.querySelector('i')||s).textContent.trim();
+    if(img.getAttribute('src')){img.alt=name;s.classList.add('has-logo');}else s.classList.remove('has-logo');
+  });
+  // no sliding while editing, or for visitors who prefer reduced motion
+  if(/[?&]edit\b/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mq=document.createElement('div');mq.className='marquee';
+  const track=document.createElement('div');track.className='mq-track';
+  row.parentNode.insertBefore(mq,row);mq.appendChild(track);track.appendChild(row);
+  const base=[...row.children];
+  const need=Math.max(innerWidth,screen.width||0)+200;
+  for(let i=0;i<6&&row.scrollWidth<need;i++)base.forEach(b=>{const c=b.cloneNode(true);c.setAttribute('aria-hidden','true');row.appendChild(c);});
+  const copy=row.cloneNode(true);copy.removeAttribute('data-list');copy.setAttribute('aria-hidden','true');track.appendChild(copy);
+  const speed=()=>track.style.setProperty('--mq-dur',Math.max(20,Math.round(row.scrollWidth/45))+'s');
+  speed();track.querySelectorAll('img').forEach(im=>im.addEventListener('load',speed,{once:true}));
+})();
 (function(){
   const tg=document.getElementById('eqToggle'),full=document.getElementById('eqFull');
   tg.addEventListener('click',()=>{const open=full.hidden;full.hidden=!open;tg.setAttribute('aria-expanded',open);
