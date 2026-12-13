@@ -915,8 +915,14 @@ const DEFAULT_PROJECTS=[
 let P=Array.isArray(C.projects)?C.projects:DEFAULT_PROJECTS;
 const grid=document.getElementById('projGrid'),moreBtn=document.getElementById('moreBtn'),
       stateGrid=document.getElementById('stateGrid'),selBar=document.getElementById('selBar'),selText=document.getElementById('selText');
-const STATES=[['Uttar Pradesh',/Uttar Pradesh|\bUP\b/],['Haryana',/Haryana/],['Rajasthan',/Rajasthan/],['Punjab',/Punjab/],
-  ['Madhya Pradesh',/Madhya Pradesh/],['Gujarat',/Gujarat/],['Maharashtra',/Maharashtra/],['Delhi',/Delhi/]];
+const STATES=[['Uttar Pradesh',{test:t=>/uttar\s*pradesh/i.test(t)||/\bUP\b/.test(t)}],['Haryana',/haryana/i],['Rajasthan',/rajasthan/i],['Punjab',/punjab/i],
+  ['Madhya Pradesh',/madhya\s*pradesh/i],['Gujarat',/gujarat/i],['Maharashtra',/maharashtra/i],['Delhi',/delhi/i],
+  ['Andhra Pradesh',/andhra/i],['Arunachal Pradesh',/arunachal/i],['Assam',/assam/i],['Bihar',/bihar/i],['Chhattisgarh',/chh?att?isgarh/i],
+  ['Goa',/\bgoa\b/i],['Himachal Pradesh',/himachal/i],['Jharkhand',/jharkhand/i],['Karnataka',/karnataka/i],['Kerala',/kerala/i],
+  ['Manipur',/manipur/i],['Meghalaya',/meghalaya/i],['Mizoram',/mizoram/i],['Nagaland',/nagaland/i],['Odisha',/odisha|orissa/i],
+  ['Sikkim',/sikkim/i],['Tamil Nadu',/tamil\s*nadu/i],['Telangana',/telangana/i],['Tripura',/tripura/i],['Uttarakhand',/uttarakhand|uttaranchal/i],
+  ['West Bengal',/west\s*bengal|\bbengal\b/i],['Jammu & Kashmir',/jammu|kashmir|\bJ\s*&\s*K\b/i],['Ladakh',/ladakh/i],['Chandigarh',/chandigarh/i],
+  ['Puducherry',/puducherry|pondicherry/i],['Andaman & Nicobar',/andaman|nicobar/i],['Dadra, Daman & Diu',/dadra|daman|\bdiu\b/i],['Lakshadweep',/lakshadweep/i]];
 const statesOf=loc=>STATES.filter(([,re])=>re.test(loc||'')).map(([n])=>n);
 const LABEL={all:'',on:'ongoing',done:'completed'};
 let selS=null,selState=null,expanded=false;const LIMIT=9;
