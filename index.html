@@ -1078,7 +1078,7 @@ document.getElementById('fleetGrid').addEventListener('click',e=>{
     if(img.getAttribute('src')){img.alt=name;s.classList.add('has-logo');}else s.classList.remove('has-logo');
   });
   // no sliding while editing, or for visitors who prefer reduced motion
-  if(/[?&]edit\b/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(window.__TLAC_EDIT__||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const mq=document.createElement('div');mq.className='marquee';
   const track=document.createElement('div');track.className='mq-track';
   row.parentNode.insertBefore(mq,row);mq.appendChild(track);track.appendChild(row);
@@ -1179,10 +1179,10 @@ form.querySelectorAll('[required]').forEach(f=>f.addEventListener('input',()=>f.
   if(v.readyState>=2)go();else v.addEventListener('loadeddata',go,{once:true});
   document.addEventListener('touchstart',go,{once:true,passive:true});})();
 
-// ===== Edit mode: open the site with ?edit to load the editor =====
+// ===== Edit mode: the server turns this on only at the secret editor address =====
 window.TLAC={content:C,getProjects:()=>P.map(({st,...p})=>p),setProjects:list=>{P=list;buildProjects();},
   recalcCapacity,readSettings,applySettings,statesOf};
-if(/[?&]edit\b/.test(location.search)){const s=document.createElement('script');s.src='/editor.js?v=1';document.body.appendChild(s);}
+if(window.__TLAC_EDIT__){const s=document.createElement('script');s.src='/editor.js?v=2';document.body.appendChild(s);}
 </script>
 </body>
 </html>

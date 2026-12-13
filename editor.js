@@ -1,5 +1,5 @@
 /* TLAC website editor
- * Open the site with ?edit at the end of the address (e.g. https://example.com/?edit),
+ * Open the site at its secret editor address (set as EDIT_PATH in Cloudflare),
  * log in with the editor password, click on text to change it, click photos to replace them,
  * then press "Save & publish".
  */
@@ -154,7 +154,7 @@
     </form>`);
     const ov = panel('Edit website', body);
     if (!started) ov.dataset.locked = '1';
-    $('[data-x]', ov).onclick = () => { if (!started) location.href = location.pathname + location.hash; else ov.remove(); };
+    $('[data-x]', ov).onclick = () => { if (!started) location.href = '/' + location.hash; else ov.remove(); };
     const input = $('input', body); setTimeout(() => input.focus(), 50);
     body.addEventListener('submit', async e => {
       e.preventDefault();
@@ -567,7 +567,7 @@
       else if (a === 'history') openHistory();
       else if (a === 'save') save(b);
       else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
-      else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; logout(); location.href = location.pathname + location.hash; } }
+      else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; logout(); location.href = '/' + location.hash; } }
     });
     document.body.append(bar, itembar, fileInput);
     const fitBar = () => { const hh = bar.offsetHeight; document.body.style.paddingBottom = (hh + 12) + 'px'; $('#tl-toast').style.bottom = (hh + 12) + 'px'; };
