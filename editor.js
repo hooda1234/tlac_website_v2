@@ -38,6 +38,15 @@
   .tl-editing .client-row span.has-logo i{position:static;width:auto;height:auto;clip:auto}
   .tl-editing img.tl-img:hover{outline:3px solid #D7A246;outline-offset:-3px;filter:brightness(.92)}
   .tl-flash{animation:tlflash 1.4s ease}
+  .tl-editing .eq-pane[data-p=m] .eq::after{order:1;margin-left:auto;flex:0 0 auto;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border-radius:999px;padding:1px 8px}
+  .tl-editing .eq-pane[data-p=m] .eq>b{order:2}
+  .tl-editing .eq-pane[data-p=m] .eq[data-cat=ir]::after{content:"Incident"}
+  .tl-editing .eq-pane[data-p=m] .eq[data-cat=tl]::after{content:"Transport"}
+  .tl-editing .eq-pane[data-p=m] .eq[data-cat=cs]::after{content:"Concrete"}
+  .tl-editing .eq-pane[data-p=m] .eq[data-cat=er]::after{content:"Earthmoving"}
+  .tl-editing .eq-pane[data-p=m] .eq[data-cat=pw]::after{content:"Power"}
+  .tl-fleet-edit{margin-top:14px;align-self:flex-start;font:600 12.5px Inter,system-ui,sans-serif;color:#1E3553;background:#F6EBD5;border:1px solid #E8D3A8;border-radius:999px;padding:7px 12px;cursor:pointer}
+  .tl-fleet-edit:hover{background:#F0DDB7}
   @keyframes tlflash{0%,40%{box-shadow:0 0 0 4px #D7A246}100%{box-shadow:0 0 0 4px rgba(215,162,70,0)}}
   #tl-bar,#tl-itembar,#tl-overlay,#tl-toast{font:500 14px/1.4 Inter,system-ui,sans-serif;color:#27313D}
   #tl-bar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#16283F;color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
@@ -508,6 +517,19 @@
     // Projects button inside the Projects section
     const ph = $('#projects .sec-head');
     if (ph) { const b = h('<button class="tl-btn primary tl-proj-btn" type="button" style="align-self:center">✎ Edit projects (add, remove, mark completed)</button>'); b.onclick = openProjects; ph.appendChild(b); }
+    // Fleet cards are built from the full equipment list: give each a button that jumps to its rows there
+    $$('#fleetGrid .fleet').forEach(card => {
+      const b = h('<button type="button" class="tl-fleet-edit" title="Add, remove or change the items in this card">✎ Edit these items</button>');
+      b.onclick = () => {
+        const tab = $('#eqTabs [data-t=m]'); if (tab) tab.click();
+        const pane = $('.eq-pane[data-p=m]'); if (!pane) return;
+        const rows = $$(`.eq[data-cat="${card.dataset.cat}"]`, pane);
+        (rows[0] || pane).scrollIntoView({ behavior: 'smooth', block: 'center' });
+        rows.forEach(r => { r.classList.remove('tl-flash'); void r.offsetWidth; r.classList.add('tl-flash'); setTimeout(() => r.classList.remove('tl-flash'), 1500); });
+        toast('Change names and numbers here. To add an item to this card, point at one of its rows and click “+ Add similar”.', false, 6000);
+      };
+      card.appendChild(b);
+    });
     // Equipment list opens so it can be edited
     const eq = $('#eqFull'), tg = $('#eqToggle'); if (eq && eq.hidden) { eq.hidden = false; tg.setAttribute('aria-expanded', 'true'); tg.firstChild.textContent = 'Hide full equipment list '; }
 
