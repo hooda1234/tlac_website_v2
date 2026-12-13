@@ -33,5 +33,10 @@ export async function onRequest(ctx) {
   out = new Response(out.body, out);
   out.headers.delete('etag');
   out.headers.set('cache-control', editing ? 'no-store' : 'public, max-age=0, must-revalidate');
+  // basic hardening: the site can't be framed by other sites (clickjacking), and browsers mustn't guess file types
+  out.headers.set('x-frame-options', 'DENY');
+  out.headers.set('content-security-policy', "frame-ancestors 'none'");
+  out.headers.set('x-content-type-options', 'nosniff');
+  out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
   return out;
 }
