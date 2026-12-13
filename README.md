@@ -80,3 +80,4 @@ totals and workforce total. They come from the project list and the equipment li
 - **Enquiry form:** get a free key at web3forms.com for tlacprojexels@gmail.com and replace
   `YOUR_WEB3FORMS_ACCESS_KEY` in `index.html`. Until then the form opens the visitor's email app.
 - Colours: the `:root{ ... }` block at the top of `index.html`.
+
