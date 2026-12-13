@@ -470,7 +470,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .eq-full[hidden]{display:none}
 @media (max-width:1100px){.fleet-grid{grid-template-columns:repeat(3,1fr)}.kpi{padding:24px 16px}.kpi b{font-size:1.9rem}.kpi span{font-size:.8rem}}
 @media (max-width:980px){.cap-row{grid-template-columns:1fr}}
-@media (max-width:700px){.fleet-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -24px 24px;padding:4px 24px 12px;scroll-padding:0 24px;-webkit-overflow-scrolling:touch}.fleet{flex:0 0 78%;scroll-snap-align:start}.fleet:hover{transform:none}.fleet h4{min-height:0}.swipe-hint{display:block}.kpi-band{grid-template-columns:1fr 1fr}.kpi{padding:22px 18px;border-right:1px solid rgba(255,255,255,.1)!important;border-bottom:1px solid rgba(255,255,255,.1)}.kpi:nth-child(2n){border-right:0!important}.kpi:first-child{grid-column:1/-1;border-right:0!important}.kpi b{font-size:2rem}.wf-legend{grid-template-columns:1fr 1fr}.kpi-band{margin-bottom:40px}}
+@media (max-width:700px){.fleet-grid{display:flex;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -24px 24px;padding:4px 24px 12px;scroll-padding:0 24px;-webkit-overflow-scrolling:touch}.fleet{flex:0 0 78%;scroll-snap-align:start}.fleet:hover{transform:none}.fleet h4{min-height:0}.swipe-hint{display:block}.kpi-band{grid-template-columns:1fr 1fr}.kpi{padding:22px 18px;border-right:1px solid rgba(255,255,255,.1)!important;border-bottom:1px solid rgba(255,255,255,.1)}.kpi:nth-child(2n){border-right:0!important}.kpi:first-child{grid-column:1/-1;border-right:0!important}.kpi b{font-size:2rem}.wf-legend{grid-template-columns:1fr 1fr}.kpi-band{margin-bottom:40px}}
 
 
 /* VALUE STRIP (under banner) */
@@ -522,6 +522,22 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 #projects .st-tile,#projects .proj,#projects .sel-bar{background:var(--bg)}
 #projects .st-tile:hover{background:var(--sage-50)}
 #projects .proj:hover{background:var(--surface);box-shadow:var(--card-shadow-hover)}
+
+/* fleet cards: total opens the breakdown */
+.fleet-grid{align-items:start}
+.ft-toggle{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:8px}
+.ft-toggle:focus-visible{outline:2px solid var(--amber);outline-offset:4px}
+.ft-toggle .ft{margin:6px 0 2px}
+.ft-hint{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;color:#4A6E5D;transition:color .2s}
+.ft-hint svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
+.ft-toggle:hover .ft-hint{color:var(--navy)}
+.ft-toggle:hover .ft-label{text-decoration:underline;text-underline-offset:3px}
+.fleet.open .ft-hint svg{transform:rotate(180deg)}
+.ft-list{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.ft-list>div{min-height:0;overflow:hidden}
+.ft-list ul{margin-top:14px}
+.fleet.open .ft-list{grid-template-rows:1fr}
+@media (prefers-reduced-motion:reduce){.ft-list,.ft-hint svg{transition:none}}
 </style>
 </head>
 <body>
@@ -673,11 +689,11 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 
     <h3 class="cap-title reveal">Fleet by capability <span class="swipe-hint">Swipe &rarr;</span></h3>
     <div class="fleet-grid" id="fleetGrid">
-      <article class="fleet reveal" data-cat="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><h4 data-edit="fleet.ir">Incident Response</h4><b class="ft">0</b><ul></ul></article>
-      <article class="fleet reveal" data-cat="tl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><h4 data-edit="fleet.tl">Transport &amp; Logistics</h4><b class="ft">0</b><ul></ul></article>
-      <article class="fleet reveal" data-cat="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h9l3-4h4v4h-2M4 15v3h16M7 15l2-7h6l1 3"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg><h4 data-edit="fleet.cs">Concrete &amp; Steelworks</h4><b class="ft">0</b><ul></ul></article>
-      <article class="fleet reveal" data-cat="er"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><h4 data-edit="fleet.er">Earthmoving &amp; Road Plant</h4><b class="ft">0</b><ul></ul></article>
-      <article class="fleet reveal" data-cat="pw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg><h4 data-edit="fleet.pw">Power &amp; Site Support</h4><b class="ft">0</b><ul></ul></article>
+      <article class="fleet reveal" data-cat="ir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><h4 data-edit="fleet.ir">Incident Response</h4><button class="ft-toggle" type="button" aria-expanded="false" aria-controls="fl-ir"><b class="ft">0</b><span class="ft-hint"><span class="ft-label">View breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="ft-list" id="fl-ir"><div><ul></ul></div></div></article>
+      <article class="fleet reveal" data-cat="tl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16V7h12v9M14 10h4l3 3v3h-7"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><h4 data-edit="fleet.tl">Transport &amp; Logistics</h4><button class="ft-toggle" type="button" aria-expanded="false" aria-controls="fl-tl"><b class="ft">0</b><span class="ft-hint"><span class="ft-label">View breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="ft-list" id="fl-tl"><div><ul></ul></div></div></article>
+      <article class="fleet reveal" data-cat="cs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h9l3-4h4v4h-2M4 15v3h16M7 15l2-7h6l1 3"/><circle cx="8" cy="18.5" r="1.5"/><circle cx="16" cy="18.5" r="1.5"/></svg><h4 data-edit="fleet.cs">Concrete &amp; Steelworks</h4><button class="ft-toggle" type="button" aria-expanded="false" aria-controls="fl-cs"><b class="ft">0</b><span class="ft-hint"><span class="ft-label">View breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="ft-list" id="fl-cs"><div><ul></ul></div></div></article>
+      <article class="fleet reveal" data-cat="er"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><h4 data-edit="fleet.er">Earthmoving &amp; Road Plant</h4><button class="ft-toggle" type="button" aria-expanded="false" aria-controls="fl-er"><b class="ft">0</b><span class="ft-hint"><span class="ft-label">View breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="ft-list" id="fl-er"><div><ul></ul></div></div></article>
+      <article class="fleet reveal" data-cat="pw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg><h4 data-edit="fleet.pw">Power &amp; Site Support</h4><button class="ft-toggle" type="button" aria-expanded="false" aria-controls="fl-pw"><b class="ft">0</b><span class="ft-hint"><span class="ft-label">View breakdown</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="ft-list" id="fl-pw"><div><ul></ul></div></div></article>
     </div>
 
     <div class="cap-row">
@@ -1032,10 +1048,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
 function recalcCapacity(){const rows=[...document.querySelectorAll('.eq-pane[data-p=m] .eq')].map(r=>({cat:r.dataset.cat,key:r.dataset.key,short:r.dataset.short||r.querySelector('span').textContent,n:parseInt(r.querySelector('b').textContent.replace(/[^0-9]/g,''))||0}));
   const total=rows.reduce((a,r)=>a+r.n,0);
   document.querySelectorAll('[data-count="fleet"]').forEach(e=>e.textContent=total);
-  rows.filter(r=>r.key).forEach(r=>document.querySelectorAll(`[data-count="${r.key}"]`).forEach(e=>e.textContent=r.n));
+  const byKey={};rows.filter(r=>r.key).forEach(r=>byKey[r.key]=(byKey[r.key]||0)+r.n);
+  Object.entries(byKey).forEach(([k,n])=>document.querySelectorAll(`[data-count="${k}"]`).forEach(e=>e.textContent=n));
   document.querySelectorAll('#fleetGrid .fleet').forEach(card=>{const rs=rows.filter(r=>r.cat===card.dataset.cat).sort((a,b)=>b.n-a.n);
     const t=rs.reduce((a,r)=>a+r.n,0);card.querySelector('.ft').innerHTML=`${t}<small>unit${t===1?'':'s'}</small>`;
-    card.querySelector('ul').innerHTML=rs.slice(0,4).map(r=>`<li><span>${esc(r.short)}</span><b>${r.n}</b></li>`).join('')+(rs.length>4?`<li><span>+ ${rs.length-4} more type${rs.length-4===1?'':'s'}</span></li>`:'');});
+    card.querySelector('ul').innerHTML=rs.map(r=>`<li><span>${esc(r.short)}</span><b>${r.n}</b></li>`).join('');});
   const PAL=['#6F8F7E','#D7A246','#9DB4C8','#1E3553','#3E5F58','#C9B48A'];
   const w=[...document.querySelectorAll('.eq-pane[data-p=w] .eq')].map((r,i)=>({l:r.querySelector('span').textContent,t:r.querySelector('b').textContent,v:parseInt(r.querySelector('b').textContent.replace(/[^0-9]/g,''))||+r.dataset.w||0,c:/^#[0-9a-f]{3,6}$/i.test(r.dataset.color||'')?r.dataset.color:PAL[i%PAL.length]}));
   const wt=w.reduce((a,x)=>a+x.v,0)||1;document.getElementById('wfTotal').textContent=wt.toLocaleString('en-IN');
@@ -1043,6 +1060,14 @@ function recalcCapacity(){const rows=[...document.querySelectorAll('.eq-pane[dat
   document.getElementById('wfLegend').innerHTML=w.map(x=>`<li><i style="background:${x.c}"></i><span><b>${esc(x.t)}</b>${esc(x.l)}</span></li>`).join('');
 }
 buildProjects();recalcCapacity();
+// fleet cards: click the total to show / hide that card's breakdown
+document.getElementById('fleetGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.ft-toggle'); if(!b) return;
+  const card=b.closest('.fleet'), open=!card.classList.contains('open');
+  card.classList.toggle('open',open); b.setAttribute('aria-expanded',String(open));
+  b.querySelector('.ft-label').textContent=open?'Hide breakdown':'View breakdown';
+});
+
 // ===== Clients: logos + sliding strip =====
 (function(){
   const row=document.querySelector('.client-row'); if(!row) return;

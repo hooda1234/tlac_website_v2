@@ -251,6 +251,8 @@
     else if (m === 'next' && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
     else if (m === 'dup') {
       const copy = item.cloneNode(true);
+      // a copied equipment row is a new item: it must not take over a headline figure or its short label
+      if (copy.classList.contains('eq')) { copy.removeAttribute('data-key'); copy.removeAttribute('data-short'); }
       item.after(copy);
       prepareItem(copy, list.dataset.listEdit);
       copy.classList.add('tl-flash'); setTimeout(() => copy.classList.remove('tl-flash'), 1500);
