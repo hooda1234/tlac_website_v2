@@ -118,13 +118,19 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 /* SERVICES */
 .services{background:var(--surface)}
 .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:48px;flex-wrap:wrap}
-.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.svc{border:1px solid var(--line);border-radius:var(--radius);padding:28px;transition:.25s;background:var(--bg)}
-.svc:hover{border-color:var(--sage-100);background:var(--sage-50);transform:translateY(-3px)}
-.svc .ic{width:46px;height:46px;border-radius:12px;background:var(--surface);display:grid;place-items:center;margin-bottom:18px;border:1px solid var(--line)}
-.svc .ic svg{width:24px;height:24px;stroke:var(--navy);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.svc h3{font-size:1.22rem;margin-bottom:8px}
-.svc p{color:var(--muted);font-size:.94rem}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:svc}
+.svc{position:relative;overflow:hidden;counter-increment:svc;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:18px;padding:30px 28px 28px;box-shadow:0 1px 2px rgba(22,40,63,.04),0 8px 24px -14px rgba(22,40,63,.18);transition:transform .25s,box-shadow .25s,border-color .25s}
+.svc::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.svc::after{content:counter(svc,decimal-leading-zero);position:absolute;top:26px;right:28px;font-family:Fraunces,serif;font-size:1.5rem;font-weight:600;color:#C9D3CC;line-height:1}
+.svc:hover{transform:translateY(-4px);border-color:var(--sage-100);box-shadow:0 2px 4px rgba(22,40,63,.05),0 18px 36px -16px rgba(22,40,63,.28)}
+.svc:hover::before{transform:scaleX(1)}
+.svc .ic{width:52px;height:52px;border-radius:14px;background:var(--navy);display:grid;place-items:center;margin-bottom:22px;transition:background .25s}
+.svc:hover .ic{background:#16283F}
+.svc .ic svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-size:1.24rem;line-height:1.25;margin-bottom:14px;padding-bottom:14px;position:relative;text-wrap:balance}
+.svc h3::after{content:"";position:absolute;left:0;bottom:0;width:32px;height:2px;border-radius:2px;background:var(--amber)}
+.svc p{color:var(--muted);font-size:.94rem;line-height:1.65}
+@media (max-width:560px){.svc{padding:24px 22px 22px}.svc::after{top:22px;right:22px;font-size:1.3rem}.svc .ic{width:46px;height:46px;margin-bottom:18px}}
 
 /* PROJECTS */
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
@@ -154,10 +160,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 .client-row i,.badges em{font-style:normal}
 .client-row span:hover{background:var(--sage-50);color:var(--navy);border-color:var(--sage-100);transform:translateY(-3px)}
 /* client logos */
-.client-row .c-logo{display:none;height:30px;width:auto;max-width:130px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:filter .25s,opacity .25s}
+.client-row .c-logo{display:none;height:30px;width:auto;max-width:130px;object-fit:contain}
 .client-row .c-logo[src]{display:block}
 .client-row span.has-logo{background:#fff;padding:9px 24px}
-.client-row span.has-logo:hover .c-logo{filter:none;opacity:1}
 .client-row span.has-logo i{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* sliding strip */
 .marquee{position:relative;width:100vw;margin-left:calc(50% - 50vw);overflow:hidden;padding:6px 0;
@@ -898,6 +903,8 @@ const C=(window.__CONTENT__&&typeof window.__CONTENT__==='object')?window.__CONT
   Object.entries(c.text||{}).forEach(([k,v])=>each(`[data-edit="${q(k)}"]`,el=>el.innerHTML=v));
   Object.entries(c.lists||{}).forEach(([k,v])=>each(`[data-list="${q(k)}"]`,el=>el.innerHTML=v));
   Object.entries(c.images||{}).forEach(([k,v])=>each(`[data-img="${q(k)}"]`,el=>el.src=v));
+  // remove editor hints that older saves may contain
+  each('[title^="Click to replace"],[title^="Click to add or change"]',el=>el.removeAttribute('title'));
 })(C);
 const DEFAULT_PROJECTS=[
  // s: on|done, c: im|toll|civil|fm
