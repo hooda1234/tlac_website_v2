@@ -20,7 +20,7 @@ export async function verifyToken(token, secret) {
   return same(sig, await sign(exp, secret));
 }
 
-export async function makeToken(secret, hours = 12) {
+export async function makeToken(secret, hours = 2) {
   const exp = String(Date.now() + hours * 3600 * 1000);
   return `${exp}.${await sign(exp, secret)}`;
 }
