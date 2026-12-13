@@ -10,6 +10,8 @@
 
   const T = window.TLAC;
   const TOKEN_KEY = 'tlac-editor-token';
+  const LOGIN_AT_KEY = 'tlac-editor-login-at';
+  const SESSION_MS = 2 * 3600 * 1000; // stay logged in for at most 2 hours
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = v => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -94,12 +96,18 @@
     return (msg, err, ms = 3500) => { el.textContent = msg; el.className = err ? 'err' : ''; el.style.display = 'block'; clearTimeout(t); if (ms) t = setTimeout(() => (el.style.display = 'none'), ms); };
   })();
 
-  function tokenValid(t) { const exp = Number(String(t).split('.')[0]); return exp > Date.now() + 60000; }
+  function tokenValid(t) {
+    const exp = Number(String(t).split('.')[0]);
+    const at = Number(sessionStorage.getItem(LOGIN_AT_KEY) || 0);
+    return exp > Date.now() + 60000 && at > 0 && Date.now() - at < SESSION_MS;
+  }
+  function logout() { token = ''; sessionStorage.removeItem(TOKEN_KEY); sessionStorage.removeItem(LOGIN_AT_KEY); }
 
   async function api(path, opts = {}) {
+    if (!tokenValid(token)) { logout(); showLogin('For safety you are logged out after 2 hours. Log in again, then press Save again. Your changes are still on the page.'); throw new Error('Please log in again.'); }
     const res = await fetch(path, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + token } });
     let body = {}; try { body = await res.json(); } catch (e) {}
-    if (res.status === 401) { token = ''; sessionStorage.removeItem(TOKEN_KEY); showLogin('Your session has expired. Log in again, then press Save again. Your changes are still on the page.'); }
+    if (res.status === 401) { logout(); showLogin('Your session has expired. Log in again, then press Save again. Your changes are still on the page.'); }
     if (!res.ok) throw new Error(body.error || ('Error ' + res.status));
     return body;
   }
@@ -147,7 +155,7 @@
         const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: input.value }) });
         const j = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(j.error || 'Login failed (' + res.status + ')');
-        token = j.token; sessionStorage.setItem(TOKEN_KEY, token);
+        token = j.token; sessionStorage.setItem(TOKEN_KEY, token); sessionStorage.setItem(LOGIN_AT_KEY, String(Date.now()));
         delete ov.dataset.locked; ov.remove();
         if (!started) start();
       } catch (ex) { err.textContent = ex.message === 'Failed to fetch' ? 'Could not reach the server.' : ex.message; }
@@ -162,6 +170,7 @@
     [c, ...c.querySelectorAll('*')].forEach(x => {
       if (x !== c) {
         x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck');
+        if (/^Click to (replace this photo|add or change this logo)$/.test(x.getAttribute('title') || '')) x.removeAttribute('title');
         x.classList.remove('tl-img', 'tl-flash', 'in');
         if (x.getAttribute('class') === '') x.removeAttribute('class');
         Array.from(x.attributes).forEach(a => { if (/^on/i.test(a.name)) x.removeAttribute(a.name); });
@@ -509,7 +518,7 @@
       <button class="tl-btn" data-a="history">History</button>
       <button class="tl-btn" data-a="discard">Discard</button>
       <button class="tl-btn primary" data-a="save">Save &amp; publish</button>
-      <button class="tl-btn" data-a="exit">Exit</button>
+      <button class="tl-btn" data-a="exit" title="Leave editing mode and log out">Exit &amp; log out</button>
     </div>`);
     bar.addEventListener('click', e => {
       const b = e.target.closest('[data-a]'); if (!b) return;
@@ -519,7 +528,7 @@
       else if (a === 'history') openHistory();
       else if (a === 'save') save(b);
       else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
-      else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; location.href = location.pathname + location.hash; } }
+      else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; logout(); location.href = location.pathname + location.hash; } }
     });
     document.body.append(bar, itembar, fileInput);
     const fitBar = () => { const hh = bar.offsetHeight; document.body.style.paddingBottom = (hh + 12) + 'px'; $('#tl-toast').style.bottom = (hh + 12) + 'px'; };
