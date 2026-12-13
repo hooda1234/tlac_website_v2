@@ -376,6 +376,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .st-total small{font-family:Inter,sans-serif;font-size:.85rem;font-weight:500;color:var(--muted)}
 .st-split{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
 .st-split em{font-style:normal;color:var(--line)}
+.st-note{margin:14px 2px 0;font-size:.84rem;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot.on{background:#6F9C85}.dot.done{background:var(--amber)}
 @media (max-width:980px){.state-grid{grid-template-columns:repeat(2,1fr)}}
@@ -582,6 +583,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
     </div>
     <div class="sel-bar" id="selBar" hidden><span id="selText"></span><button type="button" class="sel-clear" id="selClear">&times; Clear</button></div>
     <div class="state-grid" id="stateGrid"></div>
+    <p class="st-note" id="stateNote" hidden><span data-edit="projects.stateNote">Projects spanning more than one state are counted in each state.</span></p>
     <div class="proj-grid" id="projGrid" hidden></div>
     <div class="more"><button class="btn btn-primary" id="moreBtn">Show all projects</button></div>
   </div>
@@ -950,6 +952,8 @@ stateGrid.innerHTML=STATES.map(([n])=>n).filter(n=>count('all',n)>0).sort((a,b)=
   const on=count('on',n),dn=count('done',n);
   return `<button type="button" class="st-tile" data-state="${n}"><span class="st-name">${n}</span><span class="st-total">${count('all',n)}<small> project${count('all',n)>1?'s':''}</small></span>
    <span class="st-split">${on?`<i class="dot on"></i>${on} ongoing`:''}${on&&dn?'<em>·</em>':''}${dn?`<i class="dot done"></i>${dn} completed`:''}</span></button>`;}).join('');
+// note under the tiles only when a project covers more than one state
+document.getElementById('stateNote').hidden=!P.some(p=>p.st.length>1);
 // keep headline numbers in sync with the project list
 const onList=P.filter(p=>p.s==='on');const stSet=new Set(onList.flatMap(p=>p.st));
 document.querySelectorAll('[data-count="ongoing"]').forEach(e=>e.textContent=onList.length);
