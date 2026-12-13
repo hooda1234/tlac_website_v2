@@ -367,25 +367,28 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .sel-bar b{color:var(--navy)}
 .sel-clear{border:0;background:var(--bg);color:var(--navy);font:600 .85rem Inter,sans-serif;padding:7px 14px;border-radius:999px;cursor:pointer}
 .sel-clear:hover{background:var(--sage-50)}
-.state-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.state-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .state-grid[hidden],.proj-grid[hidden]{display:none}
-.st-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;cursor:pointer;font:inherit;color:inherit;transition:.2s}
+.st-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;cursor:pointer;font:inherit;color:inherit;transition:.2s}
 .st-tile:hover{background:var(--sage-50);border-color:var(--sage-100);transform:translateY(-3px)}
-.st-name{font-weight:600;color:var(--navy);font-size:1rem}
-.st-total{font-family:Fraunces,serif;font-size:2rem;font-weight:600;color:var(--navy);line-height:1.1}
-.st-total small{font-family:Inter,sans-serif;font-size:.85rem;font-weight:500;color:var(--muted)}
-.st-split{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
-.st-split em{font-style:normal;color:var(--line)}
+.st-name{font-weight:600;color:var(--navy);font-size:.92rem;line-height:1.3}
+.st-total{font-family:Fraunces,serif;font-size:1.5rem;font-weight:600;color:var(--navy);line-height:1.15}
+.st-total small{font-family:Inter,sans-serif;font-size:.8rem;font-weight:500;color:var(--muted)}
+.st-split{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:2px;font-size:.78rem;color:var(--muted)}
+.st-pair{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3}
+.st-pair .dot{flex:0 0 8px}
 .st-note{margin:14px 2px 0;font-size:.84rem;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 .dot.on{background:#6F9C85}.dot.done{background:var(--amber)}
-@media (max-width:980px){.state-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1100px){.state-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){.state-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){
   .filters{gap:6px}
   .dd-btn{padding:8px 12px;font-size:.85rem}
   .dd{position:static}
   .dd-menu{left:0;right:0;top:calc(100% + 8px);min-width:0;max-height:60vh;overflow:auto}
-  .state-grid{gap:10px}.st-tile{padding:16px}.st-total{font-size:1.6rem}
+  .state-grid{gap:8px}.st-tile{padding:12px 12px}.st-total{font-size:1.35rem}
 }
 @media (max-width:980px){.map{height:240px;max-width:560px}}
 
@@ -951,7 +954,7 @@ document.querySelectorAll('#filters .dd').forEach(dd=>{
 stateGrid.innerHTML=STATES.map(([n])=>n).filter(n=>count('all',n)>0).sort((a,b)=>count('all',b)-count('all',a)||a.localeCompare(b)).map(n=>{
   const on=count('on',n),dn=count('done',n);
   return `<button type="button" class="st-tile" data-state="${n}"><span class="st-name">${n}</span><span class="st-total">${count('all',n)}<small> project${count('all',n)>1?'s':''}</small></span>
-   <span class="st-split">${on?`<i class="dot on"></i>${on} ongoing`:''}${on&&dn?'<em>·</em>':''}${dn?`<i class="dot done"></i>${dn} completed`:''}</span></button>`;}).join('');
+   <span class="st-split">${on?`<span class="st-pair"><i class="dot on"></i>${on} ongoing</span>`:''}${dn?`<span class="st-pair"><i class="dot done"></i>${dn} completed</span>`:''}</span></button>`;}).join('');
 // note under the tiles only when a project covers more than one state
 document.getElementById('stateNote').hidden=!P.some(p=>p.st.length>1);
 // keep headline numbers in sync with the project list
