@@ -89,6 +89,9 @@
   #tl-overlay .tl-head h3{font:600 20px Fraunces,Georgia,serif;color:#1E3553;margin:0;flex:1}
   #tl-overlay .tl-body{padding:18px 22px;overflow:auto}
   #tl-overlay .tl-foot{padding:14px 22px;border-top:1px solid #DDE3DD;display:flex;justify-content:flex-end;gap:8px}
+  #tl-overlay .tl-card{min-width:0}
+  #tl-overlay .tl-foot{flex-wrap:wrap}
+  @media(max-width:420px){#tl-overlay .tl-foot .tl-btn{white-space:normal;flex:1 1 auto;text-align:center}}
   .tl-in{font:400 14px Inter,system-ui,sans-serif;color:#27313D;padding:9px 11px;border:1px solid #DDE3DD;border-radius:9px;background:#F4F6F3;width:100%}
   .tl-in:focus{outline:0;border-color:#6F8F7E;background:#fff;box-shadow:0 0 0 3px #E9EFEA}
   .tl-lbl{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#1E3553;text-transform:uppercase;letter-spacing:.04em}
