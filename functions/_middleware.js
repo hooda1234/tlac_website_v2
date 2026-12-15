@@ -90,6 +90,13 @@ function maintenancePage(m, data) {
   const phone = st.phone1 || '+91 80530 32139';
   const email = st.email || 'tlacprojexels@gmail.com';
   const logo = (c.images && c.images.logo) || '/logo.jpg';
+  const txt = c.text || {};
+  const plain = (h) => String(h || '').replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]*>/g, '').replace(/&middot;/g, '·').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&ndash;/g, '–').replace(/\s+/g, ' ').trim();
+  const address = (st.address ? String(st.address).split(/\s*\n\s*/).map((l) => l.replace(/,\s*$/, '')).filter(Boolean).join(', ') : '')
+    || plain(txt['contact.address'] || txt['corp.office']) || 'NH-19, Delhi–Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India';
+  const legal = plain(txt['footer.info'] || String(txt['footer.legal'] || '').split(/\s*(?:&middot;|·)\s*Registered office\s*:/i)[0])
+    || 'TLAC Projexels Private Limited · CIN U70200HR2026PTC140272 · RoC Delhi';
+  const year = new Date().getFullYear();
   const msg = m.message || 'Our website is being updated and will be back shortly. For anything urgent, please call or email us.';
   const tel = 'tel:' + phone.replace(/[^\d+]/g, '');
   const html = `<!DOCTYPE html>
@@ -111,7 +118,10 @@ p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
 .contact a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:500;font-size:.95rem}
 .contact a:hover{background:rgba(215,162,70,.18);border-color:#D7A246}
 .contact svg{width:17px;height:17px;stroke:#D7A246;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.foot{margin-top:40px;font-size:.78rem;color:#8EA3B5}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:.78rem;line-height:1.7;color:#8EA3B5}
+.foot .lbl{display:block;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:#A9BCB1;font-weight:600;margin-bottom:4px}
+.foot .addr{color:#C9D4DE;font-size:.85rem}
+.foot .legal{margin-top:12px;opacity:.85}
 </style></head>
 <body><main class="card">
 <span class="logo"><img src="${escHtml(logo)}" alt="TLAC logo" onerror="this.parentNode.style.display='none'"></span>
@@ -123,7 +133,7 @@ p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
 <a href="${escHtml(tel)}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${escHtml(phone)}</a>
 <a href="mailto:${escHtml(email)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email)}</a>
 </div>
-<div class="foot">Highway &amp; Infrastructure Services &middot; Palwal, Haryana</div>
+<div class="foot"><span class="lbl">Registered office</span><div class="addr">${escHtml(address)}</div><div class="legal">&copy; ${year} ${escHtml(legal)}</div></div>
 </main></body></html>`;
   return new Response(html, {
     status: 503,
