@@ -841,7 +841,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
           <div><dt>Registrar of Companies</dt><dd data-edit="corp.roc">RoC Delhi</dd></div>
           <div><dt>Date of incorporation</dt><dd data-edit="corp.date">7 January 2026</dd></div>
           <div><dt>Company type</dt><dd data-edit="corp.type">Private Limited (unlisted)</dd></div>
-          <div class="full"><dt>Registered office</dt><dd data-edit="corp.office">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</dd></div>
+          <div class="full"><dt>Registered office</dt><dd><span data-set="address" data-oneline>NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</span></dd></div>
           <div class="full"><dt>Registered email</dt><dd><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></dd></div>
         </dl>
       </div>
@@ -867,7 +867,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
       </div>
     </div>
     <div class="c-card reveal">
-      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-edit="contact.address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-set="address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
       <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><small>Phone</small><a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a><span class="c-sep">&middot;</span><a data-set="phone2" href="tel:+911275242043">01275-242043</a></div></div>
       <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></div></div>
     </div>
@@ -878,7 +878,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 <footer>
   <div class="wrap">
     <span>&copy; <span id="yr"></span> TLAC Projexels Pvt. Ltd. All rights reserved.</span>
-    <span class="legal" data-edit="footer.legal">TLAC Projexels Private Limited &middot; CIN U70200HR2026PTC140272 &middot; RoC Delhi &middot; Registered office: NH-19, Delhi Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</span>
+    <span class="legal"><span data-edit="footer.info">TLAC Projexels Private Limited &middot; CIN U70200HR2026PTC140272 &middot; RoC Delhi</span> &middot; Registered office: <span data-set="address" data-oneline>NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</span></span>
   </div>
 </footer>
 
@@ -944,6 +944,11 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 const C=(window.__CONTENT__&&typeof window.__CONTENT__==='object')?window.__CONTENT__:{};
 (function(c){
   const each=(sel,fn)=>document.querySelectorAll(sel).forEach(fn);
+  const t=c.text||(c.text={});
+  const plain=h=>{const d=document.createElement('div');d.innerHTML=String(h).replace(/<br\s*\/?>/gi,'\n');return d.textContent.replace(/[ \t]+\n/g,'\n').trim();};
+  c.settings=c.settings||{};
+  if(!c.settings.address){const old=t['contact.address']||t['corp.office'];if(old)c.settings.address=plain(old);}
+  if(t['footer.legal']&&!t['footer.info'])t['footer.info']=t['footer.legal'].split(/\s*(?:&middot;|·)\s*Registered office\s*:/i)[0];
   const q=v=>String(v).replace(/["\\]/g,'\\$&');
   Object.entries(c.text||{}).forEach(([k,v])=>each(`[data-edit="${q(k)}"]`,el=>el.innerHTML=v));
   Object.entries(c.lists||{}).forEach(([k,v])=>each(`[data-list="${q(k)}"]`,el=>el.innerHTML=v));
@@ -1138,17 +1143,27 @@ const modal=document.getElementById('enquiry'),form=document.getElementById('enq
       errEl=document.getElementById('enqErr'),btn=document.getElementById('enqBtn'),
       wrap=document.getElementById('enqFormWrap'),done=document.getElementById('enqDone');
 let TO_EMAIL='tlacprojexels@gmail.com';
+let ADDRESS=(()=>{const e=document.querySelector('.c-card [data-set="address"]');if(!e)return '';const d=e.cloneNode(true);d.querySelectorAll('br').forEach(b=>b.replaceWith('\n'));return d.textContent.trim();})();
 // ===== Contact settings (phone, WhatsApp, email, map) =====
 function readSettings(){
   const t=sel=>{const e=document.querySelector(sel);return e?e.textContent.trim():'';};
   const wa=document.querySelector('a[href*="wa.me/"]');
   const mp=document.querySelector('.map iframe'),dir=document.querySelector('.dir-btn');
-  return {phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),
+  return {address:ADDRESS,phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),
     whatsapp:wa?(wa.href.match(/wa\.me\/(\d+)/)||[])[1]||'':'',
     mapAddress:mp?decodeURIComponent((mp.src.match(/[?&]q=([^&]*)/)||[])[1]||''):dir?decodeURIComponent((dir.href.match(/[?&]destination=([^&]*)/)||[])[1]||''):''};
 }
 function applySettings(s){
   if(!s)return;
+  if(s.address!=null&&String(s.address).trim()){
+    ADDRESS=String(s.address).trim();
+    const lines=ADDRESS.split(/\s*\n\s*/).filter(Boolean);
+    document.querySelectorAll('[data-set="address"]').forEach(el=>{
+      el.textContent='';
+      if(el.hasAttribute('data-oneline'))el.textContent=lines.map(l=>l.replace(/,\s*$/,'')).join(', ');
+      else lines.forEach((l,i)=>{if(i)el.appendChild(document.createElement('br'));el.appendChild(document.createTextNode(l));});
+    });
+  }
   const tel=v=>'tel:'+String(v).replace(/[^\d+]/g,'');
   ['phone1','phone2'].forEach(k=>{if(s[k]!=null)document.querySelectorAll(`[data-set="${k}"]`).forEach(a=>{a.textContent=s[k];a.href=tel(s[k]);a.hidden=!s[k];});});
   if(s.email){TO_EMAIL=s.email;document.querySelectorAll('[data-set="email"]').forEach(a=>{a.textContent=s.email;a.href='mailto:'+s.email;});}

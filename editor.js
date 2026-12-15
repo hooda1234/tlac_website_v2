@@ -466,32 +466,47 @@
   function openSettings(focusKey) {
     const digits = v => String(v || '').replace(/\D/g, '');
     const waFromPhone = v => { let d = digits(v).replace(/^0+/, ''); if (d.length === 10) d = '91' + d; return d; };
-    const f = [['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
+    const f = [['address', 'Registered office address (press Enter to start a new line)', 'Building, road, city, state PIN'], ['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
       ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email (also receives the "Get in touch" enquiries)', 'name@example.com'],
-      ['mapAddress', 'Address used by the "Get directions" link', 'Pappan Plaza, Palwal, Haryana']];
+      ['mapAddress', 'Address Google Maps should find for "Get directions"', 'Pappan Plaza, Palwal, Haryana']];
+    const oneLine = v => String(v || '').split(/\s*\n\s*/).map(x => x.replace(/,\s*$/, '')).filter(Boolean).join(', ');
+    let dirLinked = !settings.mapAddress || settings.mapAddress === oneLine(settings.address);
     let linked = !settings.whatsapp || digits(settings.whatsapp) === waFromPhone(settings.phone1);
-    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and directions link on the site, including the green WhatsApp button and the "Get in touch" form. To change the address <i>text</i>, click it on the page.</p>
-      ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k === 'email' ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}></label>`
-        + (k === 'whatsapp' ? `<label class="tl-check"><input type="checkbox" data-link${linked ? ' checked' : ''}> WhatsApp uses the main phone number</label>` : '')).join('')}</div>`);
+    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and directions link on the site, including the green WhatsApp button and the "Get in touch" form. </p>
+      ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}${k === 'address'
+          ? `<textarea class="tl-in" rows="3" data-k="${k}" placeholder="${esc(ph)}">${esc(settings[k])}</textarea>`
+          : `<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k === 'email' ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}>`}</label>`
+        + (k === 'address' ? `<p class="tl-note" style="margin:-6px 0 14px">Updates the Contact section, the Corporate details and the footer.</p>` : '')
+        + (k === 'whatsapp' ? `<label class="tl-check"><input type="checkbox" data-link${linked ? ' checked' : ''}> WhatsApp uses the main phone number</label>` : '')
+        + (k === 'mapAddress' ? `<label class="tl-check"><input type="checkbox" data-dirlink${dirLinked ? ' checked' : ''}> "Get directions" uses the registered office address</label>` : '')).join('')}</div>`);
     const waIn = $('[data-k="whatsapp"]', body);
     const syncWa = () => {
       waIn.disabled = linked; waIn.style.opacity = linked ? '.6' : '';
       if (linked) { const w = waFromPhone(settings.phone1); if (w && w !== settings.whatsapp) { settings.whatsapp = w; waIn.value = w; T.applySettings(settings); settingsChanged = true; markDirty(); } }
     };
+    const dirIn = $('[data-k="mapAddress"]', body);
+    const syncDir = () => {
+      dirIn.disabled = dirLinked; dirIn.style.opacity = dirLinked ? '.6' : '';
+      if (dirLinked) { const a = oneLine(settings.address); if (a && a !== settings.mapAddress) { settings.mapAddress = a; dirIn.value = a; T.applySettings(settings); settingsChanged = true; markDirty(); } }
+    };
     body.addEventListener('input', e => {
       const k = e.target.dataset.k; if (!k) return;
-      settings[k] = e.target.value.trim();
+      settings[k] = k === 'address' ? e.target.value.split('\n').map(x => x.trim()).filter(Boolean).join('\n') : e.target.value.trim();
+      if (k === 'address') syncDir();
       if (k === 'whatsapp') settings[k] = digits(settings[k]);
       T.applySettings(settings); settingsChanged = true; markDirty();
       if (k === 'phone1') syncWa();
     });
-    body.addEventListener('change', e => { if (e.target.matches('[data-link]')) { linked = e.target.checked; syncWa(); if (!linked) waIn.focus(); } });
-    syncWa();
+    body.addEventListener('change', e => {
+      if (e.target.matches('[data-link]')) { linked = e.target.checked; syncWa(); if (!linked) waIn.focus(); }
+      if (e.target.matches('[data-dirlink]')) { dirLinked = e.target.checked; syncDir(); if (!dirLinked) dirIn.focus(); }
+    });
+    syncWa(); syncDir();
     const done = h('<button class="tl-btn primary" type="button">Done</button>'); done.onclick = closePanel;
     panel('Contact details', body, [done]);
     const target = focusKey && $(`[data-k="${focusKey}"]`, body);
     if (target) {
-      const el = target.disabled ? $('[data-link]', body) : target;
+      const el = target.disabled ? $(focusKey === 'mapAddress' ? '[data-dirlink]' : '[data-link]', body) : target;
       setTimeout(() => { el.focus(); if (el.select) el.select(); target.classList.add('tl-flash-in'); target.scrollIntoView({ block: 'center' }); }, 60);
     }
   }
