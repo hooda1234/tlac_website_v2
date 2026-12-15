@@ -62,6 +62,7 @@ export async function onRequest(ctx) {
     head += `<script>window.__CONTENT__=${safe};</script>`;
   }
   if (editing) head += '<script>window.__TLAC_EDIT__=true;</script><meta name="robots" content="noindex, nofollow">';
+  else head += companyData(data);
 
   let out = res;
   if (head) {
@@ -73,6 +74,8 @@ export async function onRequest(ctx) {
   out.headers.delete('etag');
   out.headers.set('cache-control', editing ? 'no-store' : 'public, max-age=0, must-revalidate');
   if (editing) out.headers.set('x-robots-tag', 'noindex, nofollow');
+  // Only www.tlacprojexels.com should appear in Google, not the Cloudflare test address
+  else if (url.hostname.endsWith('.pages.dev')) out.headers.set('x-robots-tag', 'noindex');
   // basic hardening: the site can't be framed by other sites (clickjacking), and browsers mustn't guess file types
   out.headers.set('x-frame-options', 'DENY');
   out.headers.set('content-security-policy', "frame-ancestors 'none'");
@@ -147,4 +150,32 @@ p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
       'x-content-type-options': 'nosniff',
     },
   });
+}
+
+// Company details for Google (name, logo, address, phone), built from the saved Contact details
+function companyData(data) {
+  let c = {};
+  try { c = data ? JSON.parse(data) : {}; } catch (e) {}
+  const st = c.settings || {};
+  const txt = c.text || {};
+  const plain = (h) => String(h || '').replace(/<br\s*\/?>/gi, ', ').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&ndash;/g, '–').replace(/\s+/g, ' ').trim();
+  const address = (st.address ? String(st.address).split(/\s*\n\s*/).map((l) => l.replace(/,\s*$/, '')).filter(Boolean).join(', ') : '')
+    || plain(txt['contact.address'] || txt['corp.office']) || 'NH-19, Delhi–Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India';
+  const pin = (address.match(/\b(\d{6})\b/) || [])[1];
+  const phones = [st.phone1 || '+91 80530 32139', st.phone2].filter(Boolean);
+  const org = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'TLAC Projexels Pvt. Ltd.',
+    legalName: 'TLAC Projexels Private Limited',
+    alternateName: ['TLAC Projexels', 'TLAC'],
+    slogan: 'Driving The Economy',
+    url: 'https://www.tlacprojexels.com/',
+    logo: 'https://www.tlacprojexels.com/logo.jpg',
+    email: st.email || 'tlacprojexels@gmail.com',
+    telephone: phones[0],
+    address: { '@type': 'PostalAddress', streetAddress: address, addressLocality: 'Palwal', addressRegion: 'Haryana', postalCode: pin, addressCountry: 'IN' },
+    contactPoint: phones.map((t) => ({ '@type': 'ContactPoint', telephone: t, contactType: 'customer service', areaServed: 'IN' })),
+  };
+  return '<script type="application/ld+json">' + JSON.stringify(org).replace(/</g, '\\u003c') + '</script>';
 }
