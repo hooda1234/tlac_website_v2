@@ -66,6 +66,10 @@
   @media(max-width:1180px){#tl-bar .tl-hint{display:none}#tl-bar .tl-title{order:-2}#tl-bar [data-a=save]{order:-1}#tl-bar .tl-status{order:-1}}
   #tl-bar .tl-status{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);white-space:nowrap}
   #tl-bar .tl-status.dirty{background:#D7A246;color:#16283F;font-weight:700}
+  #tl-bar [data-a=maint].on{background:#B4412F;border-color:#B4412F;color:#fff;font-weight:700}
+  .tl-mstate{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;margin-bottom:14px;font-weight:600}
+  .tl-mstate.live{background:#E7F0EA;color:#2F5A43}.tl-mstate.on{background:#FBE9E5;color:#8E2F20}
+  .tl-mstate i{width:10px;height:10px;border-radius:50%;background:currentColor;flex:none}
   .tl-btn{font:600 13.5px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:1px solid rgba(30,53,83,.2);background:#fff;color:#1E3553;cursor:pointer;white-space:nowrap}
   .tl-btn:hover{background:#E9EFEA}
   #tl-bar .tl-btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.25)}
@@ -492,6 +496,39 @@
     }
   }
 
+  /* ---------------------------------------------------------------- maintenance mode */
+  const MAINT_DEFAULT = 'Our website is being updated and will be back shortly. For anything urgent, please call or email us.';
+  let maint = { on: false, message: '' };
+  function showMaint(m) {
+    maint = m || maint;
+    const b = $('#tl-bar [data-a=maint]'); if (!b) return;
+    b.classList.toggle('on', !!maint.on);
+    b.textContent = maint.on ? '⚠ Maintenance ON' : 'Site: live';
+  }
+  function openMaintenance() {
+    const on = !!maint.on;
+    const since = on && maint.since ? new Date(maint.since).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+    const body = h(`<div>
+      <div class="tl-mstate ${on ? 'on' : 'live'}"><i></i>${on ? 'Visitors currently see the maintenance page' + (since ? ' (since ' + esc(since) + ')' : '') + '.' : 'The website is live for everyone.'}</div>
+      <p class="tl-note">While maintenance is on, every visitor sees a simple "We'll be back soon" page with your phone number and email. You can keep editing here at your secret address, and switch it off any time. It takes effect within about a minute.</p>
+      <label class="tl-lbl">Message for visitors<textarea class="tl-in" rows="3" data-msg placeholder="${esc(MAINT_DEFAULT)}">${esc(maint.message || '')}</textarea></label>
+      <p class="tl-note" style="margin-top:6px">Leave it empty to use the standard message.</p></div>`);
+    const label = on ? 'Bring the website back online' : 'Turn on maintenance page';
+    const go = h(`<button class="tl-btn primary" type="button">${label}</button>`);
+    const cancel = h('<button class="tl-btn" type="button">Cancel</button>'); cancel.onclick = closePanel;
+    go.onclick = async () => {
+      const turnOn = !on;
+      if (turnOn && !confirm('Hide the website from all visitors and show the maintenance page?')) return;
+      go.disabled = true; go.textContent = 'Please wait…';
+      try {
+        const m = await api('/api/maintenance', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on: turnOn, message: $('[data-msg]', body).value.trim() }) });
+        showMaint(m); closePanel();
+        toast(turnOn ? 'Maintenance page is ON. Visitors will see it within about a minute.' : 'The website is back online. Visitors will see it within about a minute.', false, 5000);
+      } catch (ex) { toast(ex.message, true, 6000); go.disabled = false; go.textContent = label; }
+    };
+    panel('Maintenance mode', body, [cancel, go]);
+  }
+
   /* ---------------------------------------------------------------- history panel */
   async function openHistory() {
     const body = h('<div><p class="tl-note">Every save is kept for 6 months. Restoring puts that version back on the live site.</p><div data-list-h>Loading…</div></div>');
@@ -588,6 +625,7 @@
       <span class="tl-status">No changes yet</span>
       <button class="tl-btn" data-a="projects">Projects</button>
       <button class="tl-btn" data-a="settings">Contact details</button>
+      <button class="tl-btn" data-a="maint" title="Show an under-maintenance page to visitors">Site: live</button>
       <button class="tl-btn" data-a="history">History</button>
       <button class="tl-btn" data-a="discard">Discard</button>
       <button class="tl-btn primary" data-a="save">Save &amp; publish</button>
@@ -599,6 +637,7 @@
       if (a === 'projects') openProjects();
       else if (a === 'settings') openSettings();
       else if (a === 'history') openHistory();
+      else if (a === 'maint') openMaintenance();
       else if (a === 'save') save(b);
       else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
       else if (a === 'exit') { if (!dirty || confirm('You have unsaved changes. Leave without saving?')) { dirty = false; logout(); location.href = '/' + location.hash; } }
@@ -608,6 +647,7 @@
     fitBar(); addEventListener('resize', fitBar); if (window.ResizeObserver) new ResizeObserver(fitBar).observe(bar);
     wireEvents();
     toast('Editing mode is on. Click any outlined text to change it.');
+    api('/api/maintenance').then(showMaint).catch(() => {});
   }
 
   if (!T) { alert('The editor could not start: this page is missing its editor hooks.'); return; }
