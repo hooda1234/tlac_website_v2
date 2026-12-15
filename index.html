@@ -697,7 +697,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
     </div>
 
     <div class="kpi-band reveal">
-      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 13.8c2.2.7 3.5 3 3.5 6.2"/></svg><b data-edit="kpi.workforce">1,700+</b><span data-edit="kpi.l1">Workforce on the ground</span></div>
+      <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 13.8c2.2.7 3.5 3 3.5 6.2"/></svg><b data-count="workforce">1,700+</b><span data-edit="kpi.l1">Workforce on the ground</span></div>
       <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><b data-count="fleet">127</b><span data-edit="kpi.l2">Owned machines &amp; vehicles</span></div>
       <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-4h12l2 4v4zM4 16h16M9 5h6M12 3v2"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/></svg><b data-count="rpv">16</b><span data-edit="kpi.l3">Route-patrol vehicles</span></div>
       <div class="kpi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h2v17M3 21h8M7 5h13l-3 3M16 5v6M14.5 11h3v2a1.5 1.5 0 1 1-3 0"/></svg><b data-count="crane">14</b><span data-edit="kpi.l4">Pick-n-carry cranes</span></div>
@@ -1083,6 +1083,9 @@ function recalcCapacity(){const rows=[...document.querySelectorAll('.eq-pane[dat
   const PAL=['#6F8F7E','#D7A246','#9DB4C8','#1E3553','#3E5F58','#C9B48A'];
   const w=[...document.querySelectorAll('.eq-pane[data-p=w] .eq')].map((r,i)=>({l:r.querySelector('span').textContent,t:r.querySelector('b').textContent,v:parseInt(r.querySelector('b').textContent.replace(/[^0-9]/g,''))||+r.dataset.w||0,c:/^#[0-9a-f]{3,6}$/i.test(r.dataset.color||'')?r.dataset.color:PAL[i%PAL.length]}));
   const wt=w.reduce((a,x)=>a+x.v,0)||1;document.getElementById('wfTotal').textContent=wt.toLocaleString('en-IN');
+  // Headline workforce figure: the Manpower total rounded down (1,719 -> "1,700+")
+  const step=wt>=1000?100:wt>=100?10:1,rounded=Math.floor(wt/step)*step,plus=rounded<wt||w.some(x=>/\+/.test(x.t));
+  document.querySelectorAll('[data-count="workforce"]').forEach(e=>e.textContent=rounded.toLocaleString('en-IN')+(plus?'+':''));
   document.getElementById('wfBar').innerHTML=w.map(x=>`<i style="flex:${Math.max(x.v/wt*100,2.2)} 0 0;background:${x.c}" title="${esc(x.l)}: ${esc(x.t)}"></i>`).join('');
   document.getElementById('wfLegend').innerHTML=w.map(x=>`<li><i style="background:${x.c}"></i><span><b>${esc(x.t)}</b>${esc(x.l)}</span></li>`).join('');
 }

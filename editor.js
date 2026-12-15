@@ -56,6 +56,7 @@
   .tl-editing .eq-pane[data-p=m] .eq[data-cat=pw]::after{content:"Power"}
   .tl-fleet-edit{margin-top:14px;align-self:flex-start;font:600 12.5px Inter,system-ui,sans-serif;color:#1E3553;background:#F6EBD5;border:1px solid #E8D3A8;border-radius:999px;padding:7px 12px;cursor:pointer}
   .tl-fleet-edit:hover{background:#F0DDB7}
+  .tl-fleet-edit.tl-kpi-edit{margin-top:8px;font-size:11.5px;padding:5px 10px}
   @keyframes tlflash{0%,40%{box-shadow:0 0 0 4px #D7A246}100%{box-shadow:0 0 0 4px rgba(215,162,70,0)}}
   #tl-bar,#tl-itembar,#tl-overlay,#tl-toast{font:500 14px/1.4 Inter,system-ui,sans-serif;color:#27313D}
   #tl-bar{position:fixed;left:0;right:0;bottom:0;z-index:9000;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#16283F;color:#fff;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
@@ -634,6 +635,20 @@
         b.style.marginTop = '14px';
       });
     }
+    // Headline numbers in the dark strip are totals of the equipment list: jump to the rows behind each one
+    const kpiJump = {
+      workforce: ['.eq', 'This number is the Manpower total, rounded down (for example 1,719 shows as 1,700+). Change the groups and numbers here and it updates by itself.', 'w'],
+      fleet: ['.eq', 'This number is the total of every row in the Machinery list. Change a number here, or use “+ Add similar” / “✕ Remove”, and the total updates by itself.'],
+      rpv: ['.eq[data-key="rpv"]', 'This number comes from the highlighted row. Change its number and the headline updates by itself.'],
+      crane: ['.eq[data-key="crane"]', 'This number comes from the highlighted row. Change its number and the headline updates by itself.'],
+      amb: ['.eq[data-key="amb"]', 'This number comes from the highlighted row. Change its number and the headline updates by itself.'],
+    };
+    $$('.kpi').forEach(k => {
+      const n = $('b[data-count]', k); const cfg = n && kpiJump[n.dataset.count]; if (!cfg) return;
+      n.title = 'Worked out from the equipment list';
+      const b = addJumpButton(k, '✎ Edit in list', 'Open the rows this number is added up from', () => jumpTo(cfg[2] || 'm', cfg[0], cfg[1]));
+      b.classList.add('tl-kpi-edit');
+    });
     // Equipment list opens so it can be edited
     const eq = $('#eqFull'), tg = $('#eqToggle'); if (eq && eq.hidden) { eq.hidden = false; tg.setAttribute('aria-expanded', 'true'); tg.firstChild.textContent = 'Hide full equipment list '; }
 
