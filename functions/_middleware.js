@@ -49,6 +49,13 @@ export async function onRequest(ctx) {
     } catch (e) { /* fall back to the built-in content */ }
   }
 
+  // Maintenance mode: visitors get a "back soon" page; the editor address keeps working.
+  if (!editing && env.SITE) {
+    let m = null;
+    try { const raw = await env.SITE.get('maintenance', { cacheTtl: 30 }); m = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (m && m.on) return maintenancePage(m, data);
+  }
+
   let head = '';
   if (data) {
     const safe = data.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -72,4 +79,62 @@ export async function onRequest(ctx) {
   out.headers.set('x-content-type-options', 'nosniff');
   out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
   return out;
+}
+
+const escHtml = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function maintenancePage(m, data) {
+  let c = {};
+  try { c = data ? JSON.parse(data) : {}; } catch (e) {}
+  const st = c.settings || {};
+  const phone = st.phone1 || '+91 80530 32139';
+  const email = st.email || 'tlacprojexels@gmail.com';
+  const logo = (c.images && c.images.logo) || '/logo.jpg';
+  const msg = m.message || 'Our website is being updated and will be back shortly. For anything urgent, please call or email us.';
+  const tel = 'tel:' + phone.replace(/[^\d+]/g, '');
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Under maintenance | TLAC Projexels Pvt. Ltd.</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:24px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#E9EEF3;background:#1E3553 radial-gradient(1200px 600px at 80% -10%,rgba(111,143,126,.35),transparent 60%);-webkit-font-smoothing:antialiased}
+.card{width:100%;max-width:560px;text-align:center}
+.logo{display:inline-block;background:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.logo img{height:52px;width:auto;display:block}
+.name{margin-top:14px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:#A9BCB1;font-weight:600}
+.bar{width:56px;height:3px;background:#D7A246;border-radius:3px;margin:30px auto 26px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.15;color:#fff}
+p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
+.contact{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.contact a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:500;font-size:.95rem}
+.contact a:hover{background:rgba(215,162,70,.18);border-color:#D7A246}
+.contact svg{width:17px;height:17px;stroke:#D7A246;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot{margin-top:40px;font-size:.78rem;color:#8EA3B5}
+</style></head>
+<body><main class="card">
+<span class="logo"><img src="${escHtml(logo)}" alt="TLAC logo" onerror="this.parentNode.style.display='none'"></span>
+<div class="name">TLAC Projexels Pvt. Ltd.</div>
+<div class="bar"></div>
+<h1>We&rsquo;ll be back soon</h1>
+<p>${escHtml(msg)}</p>
+<div class="contact">
+<a href="${escHtml(tel)}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${escHtml(phone)}</a>
+<a href="mailto:${escHtml(email)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email)}</a>
+</div>
+<div class="foot">Highway &amp; Infrastructure Services &middot; Palwal, Haryana</div>
+</main></body></html>`;
+  return new Response(html, {
+    status: 503,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'retry-after': '3600',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex',
+      'x-frame-options': 'DENY',
+      'content-security-policy': "frame-ancestors 'none'",
+      'x-content-type-options': 'nosniff',
+    },
+  });
 }
