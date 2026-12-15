@@ -212,11 +212,6 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 .c-item small{display:block;color:rgba(255,255,255,.55);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:2px}
 .c-item a{text-decoration:none}
 .c-item a:hover{color:#F0CD8A}
-.map{border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.15);height:280px}
-.map iframe{display:block;width:100%;height:100%;border:0;filter:saturate(.7)}
-
-.dir-btn{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:999px;background:var(--amber);color:var(--navy)!important;font-weight:600;font-size:.85rem}
-.dir-btn:hover{background:#E2B45E}
 footer{background:#172A42;color:rgba(255,255,255,.6);padding:26px 0;font-size:.86rem}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
@@ -412,23 +407,36 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
   .dd-menu{left:0;right:0;top:calc(100% + 8px);min-width:0;max-height:60vh;overflow:auto}
   .state-grid{gap:8px}.st-tile{padding:12px 12px}.st-total{font-size:1.35rem}
 }
-@media (max-width:980px){.map{height:240px;max-width:560px}}
 
-/* COMPACT CONTACT */
-.contact{padding:56px 0}
-.contact h2{font-size:clamp(1.5rem,2.6vw,2rem);margin-bottom:8px}
-.contact .lede{font-size:.95rem;margin-bottom:14px}
-.c-item{gap:12px;padding:12px 0;font-size:.95rem;line-height:1.5}
-.c-item .ic{flex:0 0 34px;height:34px;border-radius:9px}
-.c-item svg{width:17px;height:17px}
-.c-item small{font-size:.7rem;margin-bottom:1px}
-.c-item .dir-btn{margin-top:8px;padding:5px 12px;font-size:.8rem}
-.c-row{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;border-top:1px solid rgba(255,255,255,.12)}
-.c-row .c-item{border-bottom:0}
-.contact-grid{gap:40px}
-.map{height:230px}
-@media (max-width:980px){.map{height:200px}.contact-grid{gap:20px}}
-@media (max-width:560px){.contact{padding:44px 0}.c-row{grid-template-columns:1fr}.c-row .c-item:first-child{border-bottom:1px solid rgba(255,255,255,.12)}}
+/* CONTACT (no map) */
+.contact{position:relative;overflow:hidden;padding:84px 0;background:radial-gradient(900px 420px at 92% 0%,rgba(111,143,126,.28),transparent 62%),radial-gradient(700px 380px at -5% 110%,rgba(215,162,70,.12),transparent 60%),var(--navy)}
+.contact-grid{grid-template-columns:1.05fr .95fr;gap:64px;align-items:center}
+.contact h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:12px;max-width:16ch}
+.contact .lede{font-size:1rem;margin-bottom:0;max-width:46ch}
+.c-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.c-btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:999px;font-weight:600;font-size:.94rem;text-decoration:none;transition:background .2s,border-color .2s,transform .2s;border:1px solid transparent;white-space:nowrap}
+.c-btn svg{width:18px;height:18px;flex:none}
+.c-btn.primary{background:var(--amber);color:var(--navy)}
+.c-btn.primary:hover{background:#E2B45E;transform:translateY(-1px)}
+.c-btn.primary svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.c-btn.primary:hover svg{transform:translateX(3px)}
+.c-btn.ghost{color:#fff;border-color:rgba(255,255,255,.28)}
+.c-btn.ghost:hover{border-color:#F0CD8A;background:rgba(255,255,255,.06)}
+.c-btn.ghost svg{fill:#F0CD8A}
+.c-card{position:relative;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:10px 30px;box-shadow:0 24px 60px rgba(8,20,36,.35)}
+.c-card::before{content:"";position:absolute;left:30px;right:30px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--amber),rgba(215,162,70,0))}
+.c-card .c-item{gap:16px;padding:20px 0;font-size:1rem;line-height:1.55;align-items:flex-start}
+.c-card .c-item .ic{flex:0 0 44px;height:44px;border-radius:12px;background:rgba(240,205,138,.1);border:1px solid rgba(240,205,138,.18)}
+.c-card .c-item svg{width:19px;height:19px}
+.c-card .c-item small{font-size:.72rem;margin-bottom:3px}
+.c-card .c-item a{color:#fff}
+.c-card .c-item a:hover{color:#F0CD8A}
+.c-card .c-sep{color:rgba(255,255,255,.35);margin:0 8px}
+.c-card .c-sep:has(+ a[hidden]){display:none}
+.dir-btn{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-weight:600;font-size:.86rem;color:#F0CD8A!important}
+.dir-btn:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:980px){.contact-grid{gap:36px}.contact h2{max-width:none}}
+@media (max-width:560px){.contact{padding:52px 0}.c-card{padding:4px 18px;border-radius:16px}.c-card::before{left:18px;right:18px}.c-card .c-item{padding:16px 0;gap:13px;font-size:.95rem}.c-card .c-item .ic{flex-basis:38px;height:38px;border-radius:10px}.c-cta{margin-top:24px}.c-btn{flex:1 1 auto;justify-content:center;padding:12px 18px}}
 
 /* CAPACITY (People & Equipment) */
 .kpi-band{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border-radius:18px;overflow:hidden;color:#fff;
@@ -853,12 +861,15 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
       <span class="eyebrow" data-edit="contact.eyebrow">Contact</span>
       <h2 data-edit="contact.title">Let's talk about your next project.</h2>
       <p class="lede" data-edit="contact.text">Whether it's a new highway O&amp;M contract, a toll plaza or a civil package, our team will get back to you promptly.</p>
-      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-edit="contact.address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
-      <div class="c-row"><div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><small>Phone</small><a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a> &nbsp;&middot;&nbsp; <a data-set="phone2" href="tel:+911275242043">01275-242043</a></div></div>
-      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></div></div></div>
+      <div class="c-cta">
+        <a href="#contact" class="c-btn primary" data-enquire>Send an enquiry <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="c-btn ghost" href="https://wa.me/918053032139?text=Hi%20TLAC%20Projexels%2C%20I%27d%20like%20to%20enquire%20about%20your%20services." target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.7-.3-1.4-.7-2-1.3-.6-.5-1-1.1-1.4-1.8-.1-.2 0-.4.1-.5l.4-.5.3-.5v-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.3.3-1 1-1 2.3s1 2.7 1.2 2.9c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp us</a>
+      </div>
     </div>
-    <div class="map reveal">
-      <iframe title="Office location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India&z=14&output=embed"></iframe>
+    <div class="c-card reveal">
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-edit="contact.address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><small>Phone</small><a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a><span class="c-sep">&middot;</span><a data-set="phone2" href="tel:+911275242043">01275-242043</a></div></div>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></div></div>
     </div>
   </div>
 </section>
@@ -1131,10 +1142,10 @@ let TO_EMAIL='tlacprojexels@gmail.com';
 function readSettings(){
   const t=sel=>{const e=document.querySelector(sel);return e?e.textContent.trim():'';};
   const wa=document.querySelector('a[href*="wa.me/"]');
-  const mp=document.querySelector('.map iframe');
+  const mp=document.querySelector('.map iframe'),dir=document.querySelector('.dir-btn');
   return {phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),
     whatsapp:wa?(wa.href.match(/wa\.me\/(\d+)/)||[])[1]||'':'',
-    mapAddress:mp?decodeURIComponent((mp.src.match(/[?&]q=([^&]*)/)||[])[1]||''):''};
+    mapAddress:mp?decodeURIComponent((mp.src.match(/[?&]q=([^&]*)/)||[])[1]||''):dir?decodeURIComponent((dir.href.match(/[?&]destination=([^&]*)/)||[])[1]||''):''};
 }
 function applySettings(s){
   if(!s)return;

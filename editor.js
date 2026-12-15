@@ -468,9 +468,9 @@
     const waFromPhone = v => { let d = digits(v).replace(/^0+/, ''); if (d.length === 10) d = '91' + d; return d; };
     const f = [['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
       ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email (also receives the "Get in touch" enquiries)', 'name@example.com'],
-      ['mapAddress', 'Address shown on the map', 'Pappan Plaza, Palwal, Haryana']];
+      ['mapAddress', 'Address used by the "Get directions" link', 'Pappan Plaza, Palwal, Haryana']];
     let linked = !settings.whatsapp || digits(settings.whatsapp) === waFromPhone(settings.phone1);
-    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and map link on the site, including the green WhatsApp button and the "Get in touch" form. To change the address <i>text</i>, click it on the page.</p>
+    const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and directions link on the site, including the green WhatsApp button and the "Get in touch" form. To change the address <i>text</i>, click it on the page.</p>
       ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k === 'email' ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}></label>`
         + (k === 'whatsapp' ? `<label class="tl-check"><input type="checkbox" data-link${linked ? ' checked' : ''}> WhatsApp uses the main phone number</label>` : '')).join('')}</div>`);
     const waIn = $('[data-k="whatsapp"]', body);
