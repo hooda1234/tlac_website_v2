@@ -118,7 +118,9 @@ body{min-height:100vh;display:grid;place-items:center;padding:24px;font-family:I
 .bar{width:56px;height:3px;background:#D7A246;border-radius:3px;margin:30px auto 26px}
 h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.9rem,6vw,2.6rem);line-height:1.15;color:#fff}
 p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
-.contact{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.contact{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-start}
+.emails{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+.emails a{justify-content:flex-start}
 .contact a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:500;font-size:.95rem}
 .contact a:hover{background:rgba(215,162,70,.18);border-color:#D7A246}
 .contact svg{width:17px;height:17px;stroke:#D7A246;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -135,8 +137,8 @@ p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
 <p>${escHtml(msg)}</p>
 <div class="contact">
 <a href="${escHtml(tel)}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${escHtml(phone)}</a>
-<a href="mailto:${escHtml(email)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email)}</a>${email2 ? `
-<a href="mailto:${escHtml(email2)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email2)}</a>` : ''}
+<div class="emails"><a href="mailto:${escHtml(email)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email)}</a>${email2 ? `
+<a href="mailto:${escHtml(email2)}"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>${escHtml(email2)}</a>` : ''}</div>
 </div>
 <div class="foot"><span class="lbl">Registered office</span><div class="addr">${escHtml(address)}</div><div class="legal">&copy; ${year} ${escHtml(legal)}</div></div>
 </main></body></html>`;
