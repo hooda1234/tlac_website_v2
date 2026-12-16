@@ -442,8 +442,9 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .c-card .c-sep{color:rgba(255,255,255,.35);margin:0 3px}
 .c-card .c-sep:has(+ a[hidden]){display:none}
 .c-pair{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:0 24px;border-top:1px solid rgba(255,255,255,.12)}
-.c-card a[data-set^="phone"],.c-card a[data-set="email"]{white-space:nowrap}
-@media (max-width:360px){.c-card a[data-set="email"]{white-space:normal;overflow-wrap:anywhere}.c-btn{white-space:normal;text-align:center}}
+.c-card a[data-set^="phone"],.c-card a[data-set^="email"]{white-space:nowrap}
+.c-card .c-email2{display:block}.c-card .c-email2[hidden]{display:none}
+@media (max-width:360px){.c-card a[data-set^="email"]{white-space:normal;overflow-wrap:anywhere}.c-btn{white-space:normal;text-align:center}}
 .c-pair .c-item{border-bottom:0}
 .c-card>.c-item{border-bottom:0}
 .dir-btn{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:600;font-size:.82rem;color:#F0CD8A!important}
@@ -883,7 +884,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
     <div class="c-card reveal">
       <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4 7 4v13M9 12h6M9 16h6"/></svg></div><div><small>Registered office</small><span data-set="address">NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza,<br>Palwal, Haryana 121102, India</span><br><a class="dir-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=Pappan%20Plaza%2C%20Delhi%20Mathura%20Road%2C%20Palwal%2C%20Haryana%20121102%2C%20India">Get directions &rarr;</a></div></div>
       <div class="c-pair"><div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><small>Phone</small><a data-set="phone1" href="tel:+918053032139">+91 80530 32139</a> <span class="c-sep">&middot;</span> <a data-set="phone2" href="tel:+911275242043">01275-242043</a></div></div>
-      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a></div></div></div>
+      <div class="c-item"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><small>Email</small><a data-set="email" href="mailto:tlacprojexels@gmail.com">tlacprojexels@gmail.com</a><a class="c-email2" data-set="email2" href="mailto:" hidden></a></div></div></div>
     </div>
   </div>
 </section>
@@ -1166,7 +1167,7 @@ function readSettings(){
   const t=sel=>{const e=document.querySelector(sel);return e?e.textContent.trim():'';};
   const wa=document.querySelector('a[href*="wa.me/"]');
   const mp=document.querySelector('.map iframe'),dir=document.querySelector('.dir-btn');
-  return {address:ADDRESS,phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),
+  return {address:ADDRESS,phone1:t('[data-set="phone1"]'),phone2:t('[data-set="phone2"]'),email:t('[data-set="email"]'),email2:t('[data-set="email2"]'),
     whatsapp:wa?(wa.href.match(/wa\.me\/(\d+)/)||[])[1]||'':'',
     mapAddress:mp?decodeURIComponent((mp.src.match(/[?&]q=([^&]*)/)||[])[1]||''):dir?decodeURIComponent((dir.href.match(/[?&]destination=([^&]*)/)||[])[1]||''):''};
 }
@@ -1184,6 +1185,9 @@ function applySettings(s){
   const tel=v=>'tel:'+String(v).replace(/[^\d+]/g,'');
   ['phone1','phone2'].forEach(k=>{if(s[k]!=null)document.querySelectorAll(`[data-set="${k}"]`).forEach(a=>{a.textContent=s[k];a.href=tel(s[k]);a.hidden=!s[k];});});
   if(s.email){TO_EMAIL=s.email;document.querySelectorAll('[data-set="email"]').forEach(a=>{a.textContent=s.email;a.href='mailto:'+s.email;});}
+  if(s.email2!=null){const e2=String(s.email2).trim();document.querySelectorAll('[data-set="email2"]').forEach(a=>{a.textContent=e2;a.href='mailto:'+e2;a.hidden=!e2;});}
+  // "Get in touch" enquiries go to both addresses when a second email is set
+  TO_EMAIL=[s.email||TO_EMAIL.split(',')[0],String(s.email2||'').trim()].filter(Boolean).join(',');
   if(s.whatsapp){const n=String(s.whatsapp).replace(/\D/g,'');document.querySelectorAll('a[href*="wa.me/"]').forEach(a=>a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+n));}
   if(s.mapAddress){const q=encodeURIComponent(s.mapAddress);
     document.querySelectorAll('.map iframe').forEach(f=>f.src=`https://maps.google.com/maps?q=${q}&z=14&output=embed`);

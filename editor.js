@@ -471,7 +471,7 @@
     const digits = v => String(v || '').replace(/\D/g, '');
     const waFromPhone = v => { let d = digits(v).replace(/^0+/, ''); if (d.length === 10) d = '91' + d; return d; };
     const f = [['address', 'Registered office address (press Enter to start a new line)', 'Building, road, city, state PIN'], ['phone1', 'Main phone', '+91 80530 32139'], ['phone2', 'Second phone (leave empty to hide)', '01275-242043'],
-      ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Email (also receives the "Get in touch" enquiries)', 'name@example.com'],
+      ['whatsapp', 'WhatsApp number (with country code, digits only)', '918053032139'], ['email', 'Main email (receives the "Get in touch" enquiries)', 'name@example.com'], ['email2', 'Second email (optional, also receives enquiries; leave empty to hide)', 'info@example.com'],
       ['mapAddress', 'Address Google Maps should find for "Get directions"', 'Pappan Plaza, Palwal, Haryana']];
     const oneLine = v => String(v || '').split(/\s*\n\s*/).map(x => x.replace(/,\s*$/, '')).filter(Boolean).join(', ');
     let dirLinked = !settings.mapAddress || settings.mapAddress === oneLine(settings.address);
@@ -479,7 +479,7 @@
     const body = h(`<div><p class="tl-note">These update every phone, WhatsApp, email and directions link on the site, including the green WhatsApp button and the "Get in touch" form. </p>
       ${f.map(([k, l, ph]) => `<label class="tl-lbl" style="margin-bottom:12px">${esc(l)}${k === 'address'
           ? `<textarea class="tl-in" rows="3" data-k="${k}" placeholder="${esc(ph)}">${esc(settings[k])}</textarea>`
-          : `<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k === 'email' ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}>`}</label>`
+          : `<input class="tl-in" data-k="${k}" value="${esc(settings[k])}" placeholder="${esc(ph)}"${k.startsWith('email') ? ' type="email"' : k.startsWith('phone') || k === 'whatsapp' ? ' inputmode="tel"' : ''}>`}</label>`
         + (k === 'address' ? `<p class="tl-note" style="margin:-6px 0 14px">Updates the Contact section, the Corporate details and the footer.</p>` : '')
         + (k === 'whatsapp' ? `<label class="tl-check"><input type="checkbox" data-link${linked ? ' checked' : ''}> WhatsApp uses the main phone number</label>` : '')
         + (k === 'mapAddress' ? `<label class="tl-check"><input type="checkbox" data-dirlink${dirLinked ? ' checked' : ''}> "Get directions" uses the registered office address</label>` : '')).join('')}</div>`);
