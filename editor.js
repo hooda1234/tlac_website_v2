@@ -54,7 +54,7 @@
   .tl-del.in{top:8px;right:8px}
   @media(pointer:coarse){.tl-del{opacity:1;transform:none;width:30px;height:30px;font-size:14px;top:-11px;right:-11px}.tl-del.in{top:8px;right:8px}}
   .tl-editing .eq-pane[data-p=m] .eq>b{order:2}
-  .tl-cat{order:1;margin-left:auto;flex:0 0 auto;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border:1px solid transparent;border-radius:999px;padding:1px 8px 1px 9px;cursor:pointer;white-space:nowrap}
+  .tl-cat{order:1;margin-left:auto;flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border:1px solid transparent;border-radius:999px;padding:1px 8px 1px 9px;cursor:pointer;white-space:nowrap}
   .tl-cat::after{content:" ▾";font-size:9px;opacity:.7}
   .tl-cat:hover,.tl-cat[aria-expanded=true]{border-color:#6F8F7E;background:#DCE8DF}
   .tl-cat.none{color:#8E2F20;background:#FBE9E5}
@@ -245,9 +245,10 @@
   }
 
   /* ---------------------------------------------------------------- fleet section picker on equipment rows */
-  const fleetCats = () => $$('#fleetGrid .fleet[data-cat]').map(c => ({ cat: c.dataset.cat, name: ($('h4', c) || {}).textContent || c.dataset.cat }));
-  const SHORT = { ir: 'Incident', tl: 'Transport', cs: 'Concrete', er: 'Earthmoving', pw: 'Power' };
-  function catLabel(cat) { const f = fleetCats().find(x => x.cat === cat); return f ? (SHORT[cat] || f.name) : 'Choose section'; }
+  // Labels always use the card's own title, so renaming a card renames its labels too
+  const fleetCats = () => $$('#fleetGrid .fleet[data-cat]').map(c => ({ cat: c.dataset.cat, name: (($('h4', c) || {}).textContent || '').replace(/\s+/g, ' ').trim() || 'Untitled card' }));
+  function catLabel(cat) { const f = fleetCats().find(x => x.cat === cat); return f ? f.name : 'Choose section'; }
+  function refreshAllCats() { $$('.eq-pane[data-p=m] .eq').forEach(refreshCat); }
   function addCatButton(row) {
     $$(':scope > .tl-cat', row).forEach(b => b.remove());
     const b = document.createElement('button');
@@ -462,6 +463,7 @@
     document.addEventListener('focusin', e => { const item = itemOf(e.target); if (item) showItembar(item); });
     addEventListener('resize', () => { if (current) showItembar(current); closeCatMenu(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCatMenu(); });
+    document.addEventListener('input', e => { if (e.target.closest && e.target.closest('#fleetGrid h4')) refreshAllCats(); });
   }
 
   /* ---------------------------------------------------------------- projects panel */
