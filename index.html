@@ -1248,7 +1248,7 @@ var paintMap=null;
     lines.innerHTML=L;calls.classList.toggle('has-sel',!!sel);
   }
   if(calls)calls.addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b)return;const n=b.dataset.st;
-    if(selState===n){selState=null;if(selS==='all')selS=null;render();}else choose(selS||'all',n);
+    if(selState===n){selState=null;selS=null;render();}else choose(selS||'all',n);
     const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
   let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());});
   if('ResizeObserver' in window&&stage)new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());}).observe(stage);
@@ -1267,7 +1267,7 @@ var paintMap=null;
     svg.addEventListener('mousemove',e=>{const el=e.target.closest('.hl,.mk circle');if(!el||el.style.display==='none'){tip.hidden=true;return;}showTip(el,e.clientX,e.clientY);});
     svg.addEventListener('mouseleave',()=>{tip.hidden=true;});
     svg.addEventListener('click',e=>{const el=e.target.closest('.hl,.mk circle');if(!el)return;const n=pick(namesOf(el));
-      tip.hidden=true;if(selState===n){selState=null;if(selS==='all')selS=null;render();}else choose(selS||'all',n);
+      tip.hidden=true;if(selState===n){selState=null;selS=null;render();}else choose(selS||'all',n);
       const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
     paintMap();
     // measure the All view once (it has the most labels) so later views never need more room
