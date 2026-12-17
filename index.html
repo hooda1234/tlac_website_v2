@@ -381,6 +381,11 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .dd-btn.active .cnt{background:rgba(255,255,255,.18);color:#fff}
 .dd-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
 .dd.open .dd-btn svg{transform:rotate(180deg)}
+.dd-arr{display:inline-grid;place-items:center;width:28px;height:28px;margin:-6px -10px -6px -2px;border-radius:50%;transition:background .15s}
+.dd-arr:hover{background:rgba(30,53,83,.08)}
+.dd-btn.active .dd-arr:hover{background:rgba(255,255,255,.18)}
+.map-legend li{cursor:pointer;border-radius:999px;padding:3px 8px;margin:-3px -8px}
+.map-legend li:hover{background:rgba(30,53,83,.06)}
 .dd-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;min-width:240px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(30,53,83,.14);padding:6px;z-index:20}
 .dd.open .dd-menu{display:block;animation:pop .15s ease}
 .dd-item{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:10px 12px;border:0;background:none;border-radius:8px;font:500 .92rem Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
@@ -741,9 +746,9 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
       <p class="lede" data-edit="projects.text"><span data-count="ongoing">19</span> projects underway and a long list of completed works for India's leading highway developers and EPC contractors.</p>
     </div>
     <div class="filters" id="filters">
-      <div class="dd" data-s="all"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">All <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
-      <div class="dd" data-s="on"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Ongoing <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
-      <div class="dd" data-s="done"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Completed <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="dd" data-s="all"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">All <span class="cnt"></span><span class="dd-arr" title="Choose a state" aria-label="Choose a state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="dd" data-s="on"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Ongoing <span class="cnt"></span><span class="dd-arr" title="Choose a state" aria-label="Choose a state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="dd" data-s="done"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Completed <span class="cnt"></span><span class="dd-arr" title="Choose a state" aria-label="Choose a state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="dd-menu" role="listbox"></div></div>
       <div class="pr" id="printProj" hidden><button class="chip pr-btn" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Print list</button>
         <div class="pr-menu" role="menu"><div class="pr-hd">Print project list</div>
           <button type="button" class="pr-item" data-p="all" role="menuitem"><span>All projects</span><b></b></button>
@@ -1152,10 +1157,14 @@ document.getElementById('filters').addEventListener('click',e=>{
   const item=e.target.closest('.dd-item');
   if(item){choose(item.closest('.dd').dataset.s,item.dataset.state);return;}
   const btn=e.target.closest('.dd-btn');if(!btn)return;
-  const dd=btn.closest('.dd'),open=!dd.classList.contains('open');
-  // clicking All / Ongoing / Completed applies it straight away (map, labels and list change);
-  // the list of states still opens so a single state can be picked
-  if(open&&(selS!==dd.dataset.s||selState)){selS=dd.dataset.s;selState=null;expanded=false;render();}
+  const dd=btn.closest('.dd');
+  if(!e.target.closest('.dd-arr')){ // the name: apply this filter straight away (map, labels and list change)
+    if(selS!==dd.dataset.s||selState){selS=dd.dataset.s;selState=null;expanded=false;}
+    closeMenus();render();return;
+  }
+  // the down arrow: open the list of states (and apply the filter so the map matches)
+  const open=!dd.classList.contains('open');
+  if(open&&selS!==dd.dataset.s){selS=dd.dataset.s;selState=null;expanded=false;render();}
   closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
 });
 stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
@@ -1273,6 +1282,10 @@ var paintMap=null;
       tip.hidden=true;if(selState===n){selState=null;selS=null;render();}else choose(selS||'all',n);
       const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
     paintMap();
+    legend.addEventListener('click',e=>{const li=e.target.closest('li[data-m]');if(!li)return;
+      selS=li.dataset.m;selState=null;expanded=false;closeMenus();render();
+      if(innerWidth<=980){const pg=document.getElementById('selBar');if(pg)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);}});
+    legend.querySelectorAll('li').forEach(li=>{li.setAttribute('role','button');li.tabIndex=0;li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click();}});});
     // measure the All view once (it has the most labels) so later views never need more room
     if(selS&&selS!=='all'){const k=selS,st=selState;selS='all';selState=null;paintMap();selS=k;selState=st;paintMap();}
     // Pointing at All / Ongoing / Completed (or the legend) previews that colour on the map; moving away restores it
@@ -1280,7 +1293,7 @@ var paintMap=null;
     if(canHover){
       const hoverOn=(el,m)=>{el.addEventListener('mouseenter',()=>{preview=m;paintMap();});el.addEventListener('mouseleave',()=>{preview=null;paintMap();});};
       document.querySelectorAll('#filters .dd').forEach(dd=>hoverOn(dd.querySelector('.dd-btn'),dd.dataset.s));
-      legend.querySelectorAll('li').forEach(li=>{li.style.cursor='default';hoverOn(li,li.dataset.m);});
+      legend.querySelectorAll('li').forEach(li=>hoverOn(li,li.dataset.m));
     }
   }).catch(()=>{host.closest('.map-card').style.display='none';});
 })();
