@@ -1219,7 +1219,11 @@ var paintMap=null;
     calls.innerHTML=left.map(i=>lab(i,true)).join('')+right.map(i=>lab(i,false)).join('');
     const btns=[...calls.children];[...left,...right].forEach((i,k)=>i.h=btns[k].offsetHeight);
     const GAP=7,need=col=>col.reduce((a,i)=>a+i.h,0)+Math.max(0,col.length-1)*GAP+8;
-    const mapH=stage.querySelector('.map-wrap').offsetHeight,want=Math.max(mapH,need(left),need(right));
+    // Keep the map area's height steady: it can grow to fit more labels but never shrinks back while the
+    // width stays the same, so switching All / Ongoing / Completed (or hovering) doesn't make the page jump.
+    const mapH=stage.querySelector('.map-wrap').offsetHeight;
+    if(stage._w!==Math.round(sr.width)){stage._w=Math.round(sr.width);stage._h=0;}
+    const want=Math.max(mapH,need(left),need(right),stage._h||0);stage._h=want;
     if(Math.abs((parseFloat(stage.style.minHeight)||mapH)-want)>1){stage.style.minHeight=want>mapH?want+'px':'';}
     // the map may have moved down if the area grew: read the state positions again
     const sr2=stage.getBoundingClientRect();
@@ -1266,6 +1270,8 @@ var paintMap=null;
       tip.hidden=true;if(selState===n){selState=null;if(selS==='all')selS=null;render();}else choose(selS||'all',n);
       const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
     paintMap();
+    // measure the All view once (it has the most labels) so later views never need more room
+    if(selS&&selS!=='all'){const k=selS,st=selState;selS='all';selState=null;paintMap();selS=k;selState=st;paintMap();}
     // Pointing at All / Ongoing / Completed (or the legend) previews that colour on the map; moving away restores it
     const canHover=matchMedia('(hover:hover)').matches;
     if(canHover){
