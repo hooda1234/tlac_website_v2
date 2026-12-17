@@ -7,7 +7,7 @@ export async function onRequest(ctx) {
   const { request, env } = ctx;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) {
-    return ctx.next();
+    return secure(await ctx.next());
   }
 
   // Forgiving match: only letters, digits, - and _ count; capitals, spaces, slashes, "?" and a pasted
@@ -39,7 +39,7 @@ export async function onRequest(ctx) {
     : await ctx.next(new Request(request, { headers }));
 
   const type = res.headers.get('content-type') || '';
-  if (!type.includes('text/html')) return res;
+  if (!type.includes('text/html')) return secure(res);
 
   let data = null;
   if (env.SITE) {
@@ -77,10 +77,38 @@ export async function onRequest(ctx) {
   // Only www.tlacprojexels.com should appear in Google, not the Cloudflare test address
   else if (url.hostname.endsWith('.pages.dev')) out.headers.set('x-robots-tag', 'noindex');
   // basic hardening: the site can't be framed by other sites (clickjacking), and browsers mustn't guess file types
-  out.headers.set('x-frame-options', 'DENY');
-  out.headers.set('content-security-policy', "frame-ancestors 'none'");
-  out.headers.set('x-content-type-options', 'nosniff');
-  out.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+  for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
+  return out;
+}
+
+// Security headers added to every page and file
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "media-src 'self' blob:",
+  "connect-src 'self' https://api.web3forms.com",
+  "frame-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' mailto:",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join('; ');
+const SECURITY = {
+  'strict-transport-security': 'max-age=31536000; includeSubDomains',
+  'content-security-policy': CSP,
+  'x-frame-options': 'DENY',
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin',
+};
+function secure(res) {
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
   return out;
 }
 
@@ -149,9 +177,7 @@ p{margin-top:16px;line-height:1.7;color:#C9D4DE;font-size:1rem}
       'retry-after': '3600',
       'cache-control': 'no-store',
       'x-robots-tag': 'noindex',
-      'x-frame-options': 'DENY',
-      'content-security-policy': "frame-ancestors 'none'",
-      'x-content-type-options': 'nosniff',
+      ...SECURITY,
     },
   });
 }
