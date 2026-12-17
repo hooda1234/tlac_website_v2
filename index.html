@@ -150,8 +150,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 .proj:hover{box-shadow:var(--shadow)}
 .proj .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tag{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
-.tag.on{background:var(--amber-soft);color:#8A6420}
-.tag.done{background:var(--sage-50);color:#3F6652}
+.tag.on{background:var(--sage-50);color:#3F6652}
+.tag.done{background:#F4E7CC;color:#7A561A}
 .proj .date{font-size:.8rem;color:var(--muted)}
 .proj h4{font-family:Fraunces,serif;font-size:1.08rem;color:var(--navy);font-weight:600;line-height:1.3}
 .proj .meta{font-size:.85rem;color:var(--muted);display:flex;gap:6px 16px;flex-wrap:wrap}
@@ -245,6 +245,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .corp .row b{color:var(--ink);font-weight:500;text-align:right;word-break:break-word}
 .status{display:inline-flex;align-items:center;gap:6px;color:#3F6652!important}
 .status::before{content:"";width:7px;height:7px;border-radius:50%;background:#5E9C7A}
+footer .credit{opacity:.55;font-size:.72rem;margin-left:4px;white-space:nowrap}
 footer .legal{width:100%;color:rgba(255,255,255,.45);font-size:.8rem;border-top:1px solid rgba(255,255,255,.08);padding-top:12px;margin-top:4px}
 @media (max-width:980px){.lead-grid{grid-template-columns:1fr}}
 @media (max-width:560px){.dir-grid{grid-template-columns:1fr}}
@@ -425,30 +426,31 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .map-lines circle{stroke:#fff;stroke-width:1.5}
 .map-lines .sel{stroke-width:2.2}
 .map-calls{position:absolute;inset:0;z-index:3;pointer-events:none}
-.mc{position:absolute;width:calc(var(--side,124px) - 14px);pointer-events:auto;cursor:pointer;background:#fff;border:1.5px solid var(--mc,var(--navy));border-radius:9px;padding:5px 8px 6px;text-align:center;box-shadow:0 4px 12px rgba(22,40,63,.12);transform:translateY(-50%);transition:opacity .2s,box-shadow .2s,transform .2s;font:inherit;color:inherit}
+.mc{position:absolute;width:calc(var(--side,124px) - 14px);pointer-events:auto;cursor:pointer;background:#fff;border:1.5px solid var(--mc,#7F97B5);border-radius:9px;padding:5px 8px 6px;text-align:center;box-shadow:0 4px 12px rgba(22,40,63,.12);transform:translateY(-50%);transition:opacity .2s,box-shadow .2s,transform .2s;font:inherit;color:inherit}
 .mc b{display:block;font-size:.8rem;line-height:1.2;color:var(--navy);font-weight:600}
 .mc span{display:block;margin-top:3px;font-size:.74rem;font-weight:600;border-radius:5px;padding:1px 4px;background:var(--mc-soft,#E9EDF3);color:var(--mc-ink,var(--navy))}
 .mc:hover,.mc.sel{box-shadow:0 6px 18px rgba(22,40,63,.22);transform:translateY(-50%) scale(1.04)}
 .mc.l{left:0}.mc.r{right:0}
-.mc.pin{width:auto;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);background:var(--mc,var(--navy));border:2px solid #fff;color:#fff;font-size:.72rem;font-weight:700;box-shadow:0 2px 6px rgba(22,40,63,.3)}
+.mc.pin{width:auto;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);background:var(--mc,#6F88A8);border:2px solid #fff;color:#fff;font-size:.72rem;font-weight:700;box-shadow:0 2px 6px rgba(22,40,63,.3)}
 .mc.pin:hover,.mc.pin.sel{transform:translate(-50%,-50%) scale(1.12)}
 .map-stage.pins{padding:0}
 .map-calls.has-sel .mc:not(.sel){opacity:.45}
-.map-card[data-mode=on]{--mc:#DDB868;--mc-soft:var(--amber-soft);--mc-ink:#7A561A}
-.map-card[data-mode=done]{--mc:#6F9C85;--mc-soft:var(--sage-50);--mc-ink:#3F6652}
+.map-card[data-mode=on]{--mc:#5E9A7A;--mc-soft:var(--sage-50);--mc-ink:#3F6652}
+.map-card[data-mode=done]{--mc:#C2912F;--mc-soft:#F4E7CC;--mc-ink:#7A561A}
 .map-svg{position:relative;z-index:1;width:100%;height:100%}
 .map-svg svg{display:block;width:100%;height:100%;overflow:visible}
 /* faint TLAC logo behind the map (white of the logo blends into the card) */
 .map-mark{position:absolute;z-index:0;pointer-events:none;user-select:none;right:13%;bottom:8%;width:38%;opacity:.2;transition:opacity .3s}
 .map-card:hover .map-mark{opacity:.28}
-.india .st path{fill:#DFE5EA;stroke:#fff;stroke-width:.8;stroke-linejoin:round;transition:fill .25s,opacity .25s}
+.india .st path{fill:#E3E8EE;stroke:#9AA8B7;stroke-width:.9;stroke-linejoin:round;transition:fill .25s,opacity .25s}
+.india .st path.hl{stroke:#fff;stroke-width:1.3}
 .india .st path.hl{cursor:pointer}
-.india[data-mode=none] .st path.hl,.india[data-mode=all] .st path.hl,.india[data-mode=none] .mk circle,.india[data-mode=all] .mk circle{fill:var(--navy)}
-.india[data-mode=on] .st path.hl,.india[data-mode=on] .mk circle{fill:#EBCF92}
-.india[data-mode=done] .st path.hl,.india[data-mode=done] .mk circle{fill:#6F9C85}
+.india[data-mode=none] .st path.hl,.india[data-mode=all] .st path.hl,.india[data-mode=none] .mk circle,.india[data-mode=all] .mk circle{fill:#9DB3CC}
+.india[data-mode=on] .st path.hl,.india[data-mode=on] .mk circle{fill:#5E9A7A}
+.india[data-mode=done] .st path.hl,.india[data-mode=done] .mk circle{fill:#C2912F}
 .india .st path.hl:hover,.india .st path.hov{filter:brightness(1.15)}
 .india.has-sel .st path.hl:not(.sel),.india.has-sel .mk circle:not(.sel){opacity:.4}
-.india .st path.sel{stroke:#16283F;stroke-width:2}
+.india .st path.sel{stroke:#16283F;stroke-width:2.2}
 .india .mk circle{stroke:#fff;stroke-width:1.5;cursor:pointer;filter:drop-shadow(0 1px 2px rgba(22,40,63,.35))}
 .india .mk circle.sel{stroke:#16283F;stroke-width:2.2}
 .map-tip{position:absolute;z-index:6;pointer-events:none;background:var(--navy);color:#fff;border-radius:10px;padding:8px 11px;font-size:.8rem;line-height:1.4;box-shadow:0 10px 24px rgba(22,40,63,.25);white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
@@ -459,9 +461,8 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .map-legend li{display:flex;align-items:center;gap:7px;transition:color .2s}
 .map-legend li.on{color:var(--navy);font-weight:600}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
-.sw.all{background:var(--navy)}.sw.on{background:#EBCF92}.sw.done{background:#6F9C85}
+.sw.all{background:#9DB3CC}.sw.on{background:#5E9A7A}.sw.done{background:#C2912F}
 .map-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px}
-.map-credit{text-align:center;font-size:.66rem;color:#9AA6B2;margin-top:2px}
 .proj-main{min-width:0}
 .proj-main .state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .proj-main .proj-grid{grid-template-columns:1fr}
@@ -474,7 +475,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 @media (max-width:480px){.proj-main .state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{padding:14px 12px 10px}}
 @media print{.map-card{display:none}}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot.on{background:var(--amber)}.dot.done{background:#6F9C85}
+.dot.on{background:#5E9A7A}.dot.done{background:#C2912F}
 @media (max-width:1100px){.state-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:760px){.state-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -746,7 +747,6 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
         <li data-m="done"><i class="sw done"></i>Completed</li>
       </ul>
       <p class="map-hint">Tap a state or its label to see its projects.</p>
-      <p class="map-credit">Map outline: svg-maps (CC BY 4.0). Not to scale.</p>
     </aside>
     <div class="proj-main">
     <div class="sel-bar" id="selBar" hidden><span id="selText"></span><button type="button" class="sel-clear" id="selClear">&times; Clear</button></div>
@@ -953,7 +953,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 
 <footer>
   <div class="wrap">
-    <span>&copy; <span id="yr"></span> TLAC Projexels Pvt. Ltd. All rights reserved.</span>
+    <span>&copy; <span id="yr"></span> TLAC Projexels Pvt. Ltd. All rights reserved. <span class="credit">Map outline: svg-maps, CC BY 4.0.</span></span>
     <span class="legal"><span data-edit="footer.info">TLAC Projexels Private Limited &middot; CIN U70200HR2026PTC140272 &middot; RoC Delhi</span> &middot; Registered office: <span data-set="address" data-oneline>NH-19, Delhi&ndash;Mathura Road, Near Pappan Plaza, Palwal, Haryana 121102, India</span></span>
   </div>
 </footer>
@@ -1163,7 +1163,7 @@ var paintMap=null;
   // labels beside the map with a line to each state, showing that state's count for the current filter
   const stage=document.getElementById('mapStage'),lines=document.getElementById('mapLines'),calls=document.getElementById('mapCalls');
   const KIND={all:'',on:' ongoing',done:' completed'};
-  const COL={none:'#1E3553',all:'#1E3553',on:'#D2AA55',done:'#6F9C85'};
+  const COL={none:'#6F88A8',all:'#6F88A8',on:'#5E9A7A',done:'#C2912F'};
   function drawCalls(s,sel){
     if(!svg||!stage)return;
     const sr=stage.getBoundingClientRect();if(!sr.width)return;
@@ -1233,7 +1233,7 @@ var paintMap=null;
   if('ResizeObserver' in window&&stage)new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());}).observe(stage);
   function showTip(el,x,y){
     const n=pick(namesOf(el)),a=count('all',n),o=count('on',n),d=count('done',n);
-    tip.innerHTML=`<b>${esc(n)}</b>${a} project${a===1?'':'s'}<div class="tp">${o?`<span><i style="background:#EBCF92"></i>${o} ongoing</span>`:''}${d?`<span><i style="background:#6F9C85"></i>${d} completed</span>`:''}</div>`;
+    tip.innerHTML=`<b>${esc(n)}</b>${a} project${a===1?'':'s'}<div class="tp">${o?`<span><i style="background:#5E9A7A"></i>${o} ongoing</span>`:''}${d?`<span><i style="background:#C2912F"></i>${d} completed</span>`:''}</div>`;
     const r=host.getBoundingClientRect();tip.style.left=(x-r.left)+'px';tip.style.top=(y-r.top)+'px';tip.hidden=false;
   }
   fetch('/india-map.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
@@ -1303,7 +1303,7 @@ td.n{color:#8A96A3;width:26px}td.nw{white-space:nowrap}
 td b{color:#1E3553;font-weight:600}
 .w{font-size:9pt;color:#5B6875;margin-top:2px}
 .tag{display:inline-block;font-size:8pt;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.tag.on{background:#F6EBD5;color:#8A6420}.tag.done{background:#E7F0EA;color:#2F5A43}
+.tag.on{background:#E7F0EA;color:#2F5A43}.tag.done{background:#F4E7CC;color:#7A561A}
 .ft{margin-top:14px;padding-top:8px;border-top:1px solid #DDE3DD;font-size:8.5pt;color:#8A96A3;display:flex;justify-content:space-between}
 </style></head><body>
 <div class="hd"><img src="${esc(logo)}" alt=""><div class="co"><b>TLAC Projexels Pvt. Ltd.</b><span>Highway &amp; Infrastructure Services</span></div><div class="meta">Printed ${esc(today)}</div></div>
