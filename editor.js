@@ -53,13 +53,18 @@
   .tl-del:hover{background:#7F2F22;transform:scale(1.1)!important}
   .tl-del.in{top:8px;right:8px}
   @media(pointer:coarse){.tl-del{opacity:1;transform:none;width:30px;height:30px;font-size:14px;top:-11px;right:-11px}.tl-del.in{top:8px;right:8px}}
-  .tl-editing .eq-pane[data-p=m] .eq::after{order:1;margin-left:auto;flex:0 0 auto;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border-radius:999px;padding:1px 8px}
   .tl-editing .eq-pane[data-p=m] .eq>b{order:2}
-  .tl-editing .eq-pane[data-p=m] .eq[data-cat=ir]::after{content:"Incident"}
-  .tl-editing .eq-pane[data-p=m] .eq[data-cat=tl]::after{content:"Transport"}
-  .tl-editing .eq-pane[data-p=m] .eq[data-cat=cs]::after{content:"Concrete"}
-  .tl-editing .eq-pane[data-p=m] .eq[data-cat=er]::after{content:"Earthmoving"}
-  .tl-editing .eq-pane[data-p=m] .eq[data-cat=pw]::after{content:"Power"}
+  .tl-cat{order:1;margin-left:auto;flex:0 0 auto;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border:1px solid transparent;border-radius:999px;padding:1px 8px 1px 9px;cursor:pointer;white-space:nowrap}
+  .tl-cat::after{content:" ▾";font-size:9px;opacity:.7}
+  .tl-cat:hover,.tl-cat[aria-expanded=true]{border-color:#6F8F7E;background:#DCE8DF}
+  .tl-cat.none{color:#8E2F20;background:#FBE9E5}
+  @media(pointer:coarse){.tl-cat{font-size:12px;padding:5px 10px}}
+  #tl-catmenu{position:absolute;z-index:9001;min-width:200px;background:#fff;border:1px solid #DDE3DD;border-radius:12px;box-shadow:0 12px 30px rgba(22,40,63,.18);padding:6px;font:500 13.5px/1.3 Inter,system-ui,sans-serif;color:#27313D}
+  #tl-catmenu .hd{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B7785;padding:6px 10px 4px}
+  #tl-catmenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;color:inherit}
+  #tl-catmenu button:hover{background:#F2F5F2}
+  #tl-catmenu button.on{background:#E9EFEA;font-weight:600}
+  #tl-catmenu button.on::after{content:"✓";color:#3E6B55}
   .tl-fleet-edit{margin-top:14px;align-self:flex-start;font:600 12.5px Inter,system-ui,sans-serif;color:#1E3553;background:#F6EBD5;border:1px solid #E8D3A8;border-radius:999px;padding:7px 12px;cursor:pointer}
   .tl-fleet-edit:hover{background:#F0DDB7}
   .tl-fleet-edit.tl-kpi-edit{margin-top:8px;font-size:11.5px;padding:5px 10px}
@@ -198,7 +203,7 @@
   /* ---------------------------------------------------------------- cleaning (what gets saved) */
   function cleanInner(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll('script,style,iframe,object,embed,.tl-del').forEach(x => x.remove());
+    c.querySelectorAll('script,style,iframe,object,embed,.tl-del,.tl-cat').forEach(x => x.remove());
     [c, ...c.querySelectorAll('*')].forEach(x => {
       if (x !== c) {
         x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck');
@@ -236,6 +241,47 @@
     // cards that clip their edges get the button just inside the corner instead
     if (getComputedStyle(item).overflow !== 'visible') del.classList.add('in');
     item.classList.add('tl-has-del'); item.appendChild(del);
+    if (item.matches('.eq-pane[data-p=m] .eq')) addCatButton(item);
+  }
+
+  /* ---------------------------------------------------------------- fleet section picker on equipment rows */
+  const fleetCats = () => $$('#fleetGrid .fleet[data-cat]').map(c => ({ cat: c.dataset.cat, name: ($('h4', c) || {}).textContent || c.dataset.cat }));
+  const SHORT = { ir: 'Incident', tl: 'Transport', cs: 'Concrete', er: 'Earthmoving', pw: 'Power' };
+  function catLabel(cat) { const f = fleetCats().find(x => x.cat === cat); return f ? (SHORT[cat] || f.name) : 'Choose section'; }
+  function addCatButton(row) {
+    $$(':scope > .tl-cat', row).forEach(b => b.remove());
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tl-cat'; b.setAttribute('contenteditable', 'false'); b.setAttribute('aria-haspopup', 'menu');
+    b.title = 'Change which fleet card this item is counted in';
+    const num = row.querySelector(':scope > b'); row.insertBefore(b, num || null);
+    refreshCat(row);
+  }
+  function refreshCat(row) {
+    const b = row.querySelector(':scope > .tl-cat'); if (!b) return;
+    b.textContent = catLabel(row.dataset.cat); b.classList.toggle('none', !fleetCats().some(x => x.cat === row.dataset.cat));
+  }
+  let catMenu = null;
+  function closeCatMenu() { if (catMenu) { const o = catMenu._btn; catMenu.remove(); catMenu = null; if (o) o.setAttribute('aria-expanded', 'false'); } }
+  function openCatMenu(btn) {
+    closeCatMenu();
+    const row = btn.parentElement;
+    const m = h(`<div id="tl-catmenu" role="menu"><div class="hd">Count this item in</div>${fleetCats().map(f =>
+      `<button type="button" role="menuitemradio" data-cat="${esc(f.cat)}" class="${f.cat === row.dataset.cat ? 'on' : ''}">${esc(f.name)}</button>`).join('')}</div>`);
+    document.body.appendChild(m); catMenu = m; m._btn = btn; btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    const below = r.bottom + mh + 8 < innerHeight;
+    m.style.top = (scrollY + (below ? r.bottom + 6 : r.top - mh - 6)) + 'px';
+    m.style.left = (scrollX + Math.max(6, Math.min(r.right - mw, document.documentElement.clientWidth - mw - 6))) + 'px';
+    m.addEventListener('click', e => {
+      const o = e.target.closest('button[data-cat]'); if (!o) return;
+      if (row.dataset.cat !== o.dataset.cat) {
+        row.dataset.cat = o.dataset.cat; refreshCat(row);
+        afterListChange(row.parentElement);
+        row.classList.add('tl-flash'); setTimeout(() => row.classList.remove('tl-flash'), 1200);
+        toast('Moved to “' + o.textContent + '”. Its card total has been updated.', false, 2500);
+      }
+      closeCatMenu();
+    });
   }
   function removeItem(item) {
     const list = item.parentElement; if (!list) return;
@@ -358,7 +404,10 @@
   /* ---------------------------------------------------------------- page-wide event handling */
   function wireEvents() {
     document.addEventListener('click', e => {
-      if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay')) return;
+      if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay,#tl-catmenu')) return;
+      const catBtn = e.target.closest('.tl-cat');
+      if (catBtn) { e.preventDefault(); e.stopPropagation(); if (catMenu && catMenu._btn === catBtn) closeCatMenu(); else openCatMenu(catBtn); return; }
+      if (catMenu && !e.target.closest('#tl-catmenu')) closeCatMenu();
       const del = e.target.closest('.tl-del');
       if (del) { e.preventDefault(); e.stopPropagation(); removeItem(del.parentElement); return; }
       const img = e.target.closest('img');
@@ -411,7 +460,8 @@
       if (item) showItembar(item); else if (current) hideItembarSoon();
     });
     document.addEventListener('focusin', e => { const item = itemOf(e.target); if (item) showItembar(item); });
-    addEventListener('resize', () => { if (current) showItembar(current); });
+    addEventListener('resize', () => { if (current) showItembar(current); closeCatMenu(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCatMenu(); });
   }
 
   /* ---------------------------------------------------------------- projects panel */
