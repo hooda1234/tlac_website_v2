@@ -1153,6 +1153,9 @@ document.getElementById('filters').addEventListener('click',e=>{
   if(item){choose(item.closest('.dd').dataset.s,item.dataset.state);return;}
   const btn=e.target.closest('.dd-btn');if(!btn)return;
   const dd=btn.closest('.dd'),open=!dd.classList.contains('open');
+  // clicking All / Ongoing / Completed applies it straight away (map, labels and list change);
+  // the list of states still opens so a single state can be picked
+  if(open&&(selS!==dd.dataset.s||selState)){selS=dd.dataset.s;selState=null;expanded=false;render();}
   closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
 });
 stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
