@@ -430,6 +430,10 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .st-total small{font-family:Inter,sans-serif;font-size:.74rem;font-weight:500;color:var(--muted)}
 .st-split{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:3px 14px;font-size:.78rem;color:var(--muted)}
 .st-split:empty{display:none}
+.st-tile.m-on{box-shadow:inset 3px 0 0 #5E9A7A}.st-tile.m-done{box-shadow:inset 3px 0 0 #C2912F}
+.st-tile.m-on .st-total small,.st-tile.m-done .st-total small{font-weight:600}
+.st-tile.m-on .st-total small{color:#3F6652}.st-tile.m-done .st-total small{color:#7A561A}
+@media (max-width:560px){.st-tile.m-on .st-total small,.st-tile.m-done .st-total small{display:inline!important;font-size:.7rem}}
 .st-pair{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3}
 .st-pair .dot{flex:0 0 8px}
 .st-note{margin:14px 2px 0;font-size:.84rem;color:var(--muted)}
@@ -1098,7 +1102,7 @@ const STATES=[['Uttar Pradesh',{test:t=>/uttar\s*pradesh/i.test(t)||/\bUP\b/.tes
   ['Puducherry',/puducherry|pondicherry/i],['Andaman & Nicobar',/andaman|nicobar/i],['Dadra, Daman & Diu',/dadra|daman|\bdiu\b/i],['Lakshadweep',/lakshadweep/i]];
 const statesOf=loc=>STATES.filter(([,re])=>re.test(loc||'')).map(([n])=>n);
 const LABEL={all:'',on:'ongoing',done:'completed'};
-let selS=null,selState=null,expanded=false;const LIMIT=9;
+let selS=null,selState=null,expanded=false,listOpen=false;var buildTilesG=null;const LIMIT=9;
 const match=(p,s,st)=>(s==='all'||p.s===s)&&(!st||p.st.includes(st));
 const count=(s,st)=>P.filter(p=>match(p,s,st)).length;
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1118,11 +1122,17 @@ document.querySelectorAll('#filters .dd').forEach(dd=>{
     `<button type="button" role="option" class="dd-item dd-allstates" data-state=""><span>All states</span><b>${count(s,null)}</b></button>`+
     statesFor(s).map(([n,c])=>`<button type="button" role="option" class="dd-item" data-state="${n}"><span>${n}</span><b>${c}</b></button>`).join('');
 });
-// state overview tiles
-stateGrid.innerHTML=STATES.map(([n])=>n).filter(n=>count('all',n)>0).sort((a,b)=>count('all',b)-count('all',a)||a.localeCompare(b)).map(n=>{
-  const on=count('on',n),dn=count('done',n);
-  return `<button type="button" class="st-tile" data-state="${n}"><span class="st-name">${n}</span><span class="st-total">${count('all',n)}<small> project${count('all',n)>1?'s':''}</small></span>
-   <span class="st-split">${on?`<span class="st-pair"><i class="dot on"></i>${on} ongoing</span>`:''}${dn?`<span class="st-pair"><i class="dot done"></i>${dn} completed</span>`:''}</span></button>`;}).join('');
+// state overview tiles (follow the chosen filter: Ongoing / Completed show only those states and counts)
+buildTilesG=function(){
+  const m=selS==='on'||selS==='done'?selS:'all';
+  stateGrid.dataset.m=m;
+  stateGrid.innerHTML=STATES.map(([n])=>n).filter(n=>count(m,n)>0).sort((a,b)=>count(m,b)-count(m,a)||a.localeCompare(b)).map(n=>{
+    const on=count('on',n),dn=count('done',n),t=count(m,n);
+    const word=m==='on'?'ongoing':m==='done'?'completed':'project'+(t>1?'s':'');
+    const split=m==='all'?`${on?`<span class="st-pair"><i class="dot on"></i>${on} ongoing</span>`:''}${dn?`<span class="st-pair"><i class="dot done"></i>${dn} completed</span>`:''}`:'';
+    return `<button type="button" class="st-tile m-${m}" data-state="${n}"><span class="st-name">${n}</span><span class="st-total">${t}<small> ${word}</small></span><span class="st-split">${split}</span></button>`;}).join('');
+};
+buildTilesG();
 // note under the tiles only when a project covers more than one state
 document.getElementById('stateNote').hidden=!P.some(p=>p.st.length>1);
 // keep headline numbers in sync with the project list
@@ -1134,8 +1144,8 @@ if(typeof render==='function')render();
 function closeMenus(except){document.querySelectorAll('#filters .dd').forEach(dd=>{if(dd!==except){dd.classList.remove('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded','false');}});}
 function render(){
   if(typeof paintMap==='function')paintMap();
-  const active=selS!==null;
-  const was=!stateGrid.hidden;
+  const active=selS!==null&&listOpen;
+  if(!active&&buildTilesG)buildTilesG();
   stateGrid.hidden=active; grid.hidden=!active; selBar.hidden=!active;
   // replay a short fade so switching feels smooth rather than a jump
   const el=active?grid:stateGrid;el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');
@@ -1152,22 +1162,22 @@ function render(){
   moreBtn.parentElement.style.display=total>LIMIT?'':'none';
   moreBtn.textContent=expanded?'Show fewer':`Show all ${total} projects`;
 }
-function choose(s,state){selS=s;selState=state||null;expanded=false;closeMenus();render();}
+function choose(s,state){selS=s;selState=state||null;expanded=false;listOpen=true;closeMenus();render();}
 document.getElementById('filters').addEventListener('click',e=>{
   const item=e.target.closest('.dd-item');
   if(item){choose(item.closest('.dd').dataset.s,item.dataset.state);return;}
   const btn=e.target.closest('.dd-btn');if(!btn)return;
   const dd=btn.closest('.dd');
   if(!e.target.closest('.dd-arr')){ // the name: apply this filter straight away (map, labels and list change)
-    if(selS!==dd.dataset.s||selState){selS=dd.dataset.s;selState=null;expanded=false;}
+    selS=dd.dataset.s;selState=null;expanded=false;listOpen=false;
     closeMenus();render();return;
   }
   // the down arrow: open the list of states (and apply the filter so the map matches)
   const open=!dd.classList.contains('open');
-  if(open&&selS!==dd.dataset.s){selS=dd.dataset.s;selState=null;expanded=false;render();}
+  if(open&&selS!==dd.dataset.s){selS=dd.dataset.s;selState=null;expanded=false;listOpen=false;render();}
   closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
 });
-stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
+stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose(selS||'all',t.dataset.state);});
 // India map: states with projects are coloured by the selected filter; click a state to filter by it
 var paintMap=null;
 (function(){
@@ -1260,7 +1270,7 @@ var paintMap=null;
     lines.innerHTML=L;calls.classList.toggle('has-sel',!!sel);
   }
   if(calls)calls.addEventListener('click',e=>{const b=e.target.closest('.mc');if(!b)return;const n=b.dataset.st;
-    if(selState===n){selState=null;selS=null;render();}else choose(selS||'all',n);
+    if(selState===n){selState=null;selS=null;listOpen=false;render();}else choose(selS||'all',n);
     const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
   let rz=0;addEventListener('resize',()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());});
   if('ResizeObserver' in window&&stage)new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());}).observe(stage);
@@ -1279,12 +1289,11 @@ var paintMap=null;
     svg.addEventListener('mousemove',e=>{const el=e.target.closest('.hl,.mk circle');if(!el||el.style.display==='none'){tip.hidden=true;return;}showTip(el,e.clientX,e.clientY);});
     svg.addEventListener('mouseleave',()=>{tip.hidden=true;});
     svg.addEventListener('click',e=>{const el=e.target.closest('.hl,.mk circle');if(!el)return;const n=pick(namesOf(el));
-      tip.hidden=true;if(selState===n){selState=null;selS=null;render();}else choose(selS||'all',n);
+      tip.hidden=true;if(selState===n){selState=null;selS=null;listOpen=false;render();}else choose(selS||'all',n);
       const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
     paintMap();
     legend.addEventListener('click',e=>{const li=e.target.closest('li[data-m]');if(!li)return;
-      selS=li.dataset.m;selState=null;expanded=false;closeMenus();render();
-      if(innerWidth<=980){const pg=document.getElementById('selBar');if(pg)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);}});
+      selS=li.dataset.m;selState=null;expanded=false;listOpen=false;closeMenus();render();});
     legend.querySelectorAll('li').forEach(li=>{li.setAttribute('role','button');li.tabIndex=0;li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click();}});});
     // measure the All view once (it has the most labels) so later views never need more room
     if(selS&&selS!=='all'){const k=selS,st=selState;selS='all';selState=null;paintMap();selS=k;selState=st;paintMap();}
@@ -1362,7 +1371,7 @@ td b{color:#1E3553;font-weight:600}
     if(img&&!img.complete){img.onload=img.onerror=once;setTimeout(once,2500);}else once();
   }
 })();
-document.getElementById('selClear').addEventListener('click',()=>{selS=null;selState=null;render();});
+document.getElementById('selClear').addEventListener('click',()=>{selS=null;selState=null;listOpen=false;render();});
 document.addEventListener('click',e=>{if(!e.target.closest('#filters .dd'))closeMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
 // capacity: totals from the equipment list
