@@ -433,7 +433,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .mc.pin:hover,.mc.pin.sel{transform:translate(-50%,-50%) scale(1.12)}
 .map-stage.pins{padding:0}
 .map-calls.has-sel .mc:not(.sel){opacity:.45}
-.map-card[data-mode=on]{--mc:var(--amber);--mc-soft:var(--amber-soft);--mc-ink:#7A561A}
+.map-card[data-mode=on]{--mc:#DDB868;--mc-soft:var(--amber-soft);--mc-ink:#7A561A}
 .map-card[data-mode=done]{--mc:#6F9C85;--mc-soft:var(--sage-50);--mc-ink:#3F6652}
 .map-svg{position:relative;z-index:1;width:100%;height:100%}
 .map-svg svg{display:block;width:100%;height:100%;overflow:visible}
@@ -443,7 +443,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .india .st path{fill:#DFE5EA;stroke:#fff;stroke-width:.8;stroke-linejoin:round;transition:fill .25s,opacity .25s}
 .india .st path.hl{cursor:pointer}
 .india[data-mode=none] .st path.hl,.india[data-mode=all] .st path.hl,.india[data-mode=none] .mk circle,.india[data-mode=all] .mk circle{fill:var(--navy)}
-.india[data-mode=on] .st path.hl,.india[data-mode=on] .mk circle{fill:var(--amber)}
+.india[data-mode=on] .st path.hl,.india[data-mode=on] .mk circle{fill:#EBCF92}
 .india[data-mode=done] .st path.hl,.india[data-mode=done] .mk circle{fill:#6F9C85}
 .india .st path.hl:hover,.india .st path.hov{filter:brightness(1.15)}
 .india.has-sel .st path.hl:not(.sel),.india.has-sel .mk circle:not(.sel){opacity:.4}
@@ -458,7 +458,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .map-legend li{display:flex;align-items:center;gap:7px;transition:color .2s}
 .map-legend li.on{color:var(--navy);font-weight:600}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
-.sw.all{background:var(--navy)}.sw.on{background:var(--amber)}.sw.done{background:#6F9C85}
+.sw.all{background:var(--navy)}.sw.on{background:#EBCF92}.sw.done{background:#6F9C85}
 .map-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px}
 .map-credit{text-align:center;font-size:.66rem;color:#9AA6B2;margin-top:2px}
 .proj-main{min-width:0}
@@ -1162,7 +1162,7 @@ var paintMap=null;
   // labels beside the map with a line to each state, showing that state's count for the current filter
   const stage=document.getElementById('mapStage'),lines=document.getElementById('mapLines'),calls=document.getElementById('mapCalls');
   const KIND={all:'',on:' ongoing',done:' completed'};
-  const COL={none:'#1E3553',all:'#1E3553',on:'#D7A246',done:'#6F9C85'};
+  const COL={none:'#1E3553',all:'#1E3553',on:'#D2AA55',done:'#6F9C85'};
   function drawCalls(s,sel){
     if(!svg||!stage)return;
     const sr=stage.getBoundingClientRect();if(!sr.width)return;
@@ -1232,7 +1232,7 @@ var paintMap=null;
   if('ResizeObserver' in window&&stage)new ResizeObserver(()=>{cancelAnimationFrame(rz);rz=requestAnimationFrame(()=>paintMap&&paintMap());}).observe(stage);
   function showTip(el,x,y){
     const n=pick(namesOf(el)),a=count('all',n),o=count('on',n),d=count('done',n);
-    tip.innerHTML=`<b>${esc(n)}</b>${a} project${a===1?'':'s'}<div class="tp">${o?`<span><i style="background:var(--amber)"></i>${o} ongoing</span>`:''}${d?`<span><i style="background:#6F9C85"></i>${d} completed</span>`:''}</div>`;
+    tip.innerHTML=`<b>${esc(n)}</b>${a} project${a===1?'':'s'}<div class="tp">${o?`<span><i style="background:#EBCF92"></i>${o} ongoing</span>`:''}${d?`<span><i style="background:#6F9C85"></i>${d} completed</span>`:''}</div>`;
     const r=host.getBoundingClientRect();tip.style.left=(x-r.left)+'px';tip.style.top=(y-r.top)+'px';tip.hidden=false;
   }
   fetch('/india-map.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
