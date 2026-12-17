@@ -386,6 +386,17 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .dd-item b{min-width:28px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--navy);font-size:.8rem}
 .dd-item:hover,.dd-item:focus-visible{background:var(--sage-50);outline:0}
 .dd-item:hover b{background:var(--surface)}
+.pr{position:relative;margin-left:auto}
+.pr-btn{display:inline-flex;align-items:center;gap:8px}
+.pr-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pr-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:220px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 32px rgba(30,53,83,.14);padding:6px;z-index:20}
+.pr.open .pr-menu{display:block;animation:pop .15s ease}
+.pr-hd{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+.pr-item{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;padding:10px 12px;border:0;background:none;border-radius:8px;font:500 .92rem Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+.pr-item b{min-width:28px;text-align:center;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--navy);font-size:.8rem}
+.pr-item:hover,.pr-item:focus-visible{background:var(--sage-50);outline:0}
+@media (max-width:560px){.pr-btn{padding:8px 12px;font-size:.85rem}.pr-menu{right:0;left:auto}}
+@media print{.pr{display:none}}
 .dd-allstates{border-bottom:1px solid var(--line);border-radius:8px 8px 0 0;margin-bottom:4px;font-weight:600}
 .sel-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sage);border-radius:10px;padding:12px 16px;margin-bottom:18px;color:var(--muted)}
 .sel-bar[hidden]{display:none}
@@ -659,6 +670,12 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
       <div class="dd" data-s="all"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">All <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
       <div class="dd" data-s="on"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Ongoing <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
       <div class="dd" data-s="done"><button class="chip dd-btn" type="button" aria-haspopup="listbox" aria-expanded="false">Completed <span class="cnt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-menu" role="listbox"></div></div>
+      <div class="pr" id="printProj"><button class="chip pr-btn" type="button" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>Print list</button>
+        <div class="pr-menu" role="menu"><div class="pr-hd">Print project list</div>
+          <button type="button" class="pr-item" data-p="all" role="menuitem"><span>All projects</span><b></b></button>
+          <button type="button" class="pr-item" data-p="on" role="menuitem"><span>Ongoing</span><b></b></button>
+          <button type="button" class="pr-item" data-p="done" role="menuitem"><span>Completed</span><b></b></button>
+        </div></div>
     </div>
     <div class="sel-bar" id="selBar" hidden><span id="selText"></span><button type="button" class="sel-clear" id="selClear">&times; Clear</button></div>
     <div class="state-grid" id="stateGrid"></div>
@@ -1047,6 +1064,68 @@ document.getElementById('filters').addEventListener('click',e=>{
   closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
 });
 stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
+// Print the project list (all / ongoing / completed) as a clean, branded A4 page
+(function(){
+  const box=document.getElementById('printProj');if(!box)return;
+  const btn=box.querySelector('.pr-btn');
+  const setOpen=o=>{box.classList.toggle('open',o);btn.setAttribute('aria-expanded',o);if(o){box.querySelectorAll('.pr-item').forEach(i=>i.querySelector('b').textContent=P.filter(p=>i.dataset.p==='all'||p.s===i.dataset.p).length);closeMenus();}};
+  btn.addEventListener('click',e=>{e.stopPropagation();setOpen(!box.classList.contains('open'));});
+  document.addEventListener('click',e=>{if(!box.contains(e.target))setOpen(false);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
+  box.querySelector('.pr-menu').addEventListener('click',e=>{
+    e.stopPropagation();const it=e.target.closest('.pr-item');if(!it)return;setOpen(false);printProjects(it.dataset.p);
+  });
+  function printProjects(which){
+    const list=P.filter(p=>which==='all'||p.s===which).slice().sort((a,b)=>(a.s===b.s?0:a.s==='on'?-1:1));
+    const title=which==='on'?'Ongoing projects':which==='done'?'Completed projects':'All projects';
+    const s=readSettings();
+    const logo=(document.querySelector('img[data-img="logo"]')||{}).src||(location.origin+'/logo.jpg');
+    const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+    const on=list.filter(p=>p.s==='on').length,dn=list.length-on;
+    const rows=list.map((p,i)=>`<tr><td class="n">${i+1}</td><td><b>${esc(p.n)}</b>${p.w?`<div class="w">${esc(p.w)}</div>`:''}</td><td>${esc(p.cl)}</td><td>${esc(p.l)}</td><td class="nw">${esc(p.d)}</td><td><span class="tag ${p.s}">${p.s==='on'?'Ongoing':'Completed'}</span></td></tr>`).join('');
+    const contact=[s.phone1,s.email,'www.tlacprojexels.com'].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+    const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>TLAC Projexels – ${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+@page{size:A4 landscape;margin:12mm 12mm 14mm}
+*{box-sizing:border-box;margin:0}
+body{font:400 10.5pt/1.45 Inter,Arial,sans-serif;color:#27313D;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:flex;align-items:center;gap:16px;padding-bottom:12px;border-bottom:2px solid #1E3553}
+.hd img{height:44px;width:auto}
+.hd .co{flex:1}.hd .co b{display:block;font:600 15pt Fraunces,Georgia,serif;color:#1E3553}.hd .co span{font-size:9pt;color:#5B6875}
+.hd .meta{text-align:right;font-size:9pt;color:#5B6875}
+h1{font:600 17pt Fraunces,Georgia,serif;color:#1E3553;margin:16px 0 4px}
+.sum{font-size:9.5pt;color:#5B6875;margin-bottom:12px}
+table{width:100%;border-collapse:collapse}
+thead{display:table-header-group}
+th{text-align:left;font-size:8pt;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#1E3553;padding:7px 8px}
+td{padding:7px 8px;border-bottom:1px solid #DDE3DD;vertical-align:top}
+tr{page-break-inside:avoid;break-inside:avoid}
+tbody tr:nth-child(even) td{background:#F4F6F3}
+td.n{color:#8A96A3;width:26px}td.nw{white-space:nowrap}
+td b{color:#1E3553;font-weight:600}
+.w{font-size:9pt;color:#5B6875;margin-top:2px}
+.tag{display:inline-block;font-size:8pt;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.on{background:#E7F0EA;color:#2F5A43}.tag.done{background:#ECEEF2;color:#4A5563}
+.ft{margin-top:14px;padding-top:8px;border-top:1px solid #DDE3DD;font-size:8.5pt;color:#8A96A3;display:flex;justify-content:space-between}
+</style></head><body>
+<div class="hd"><img src="${esc(logo)}" alt=""><div class="co"><b>TLAC Projexels Pvt. Ltd.</b><span>Highway &amp; Infrastructure Services</span></div><div class="meta">Printed ${esc(today)}</div></div>
+<h1>${title}</h1>
+<p class="sum">${list.length} project${list.length===1?'':'s'}${which==='all'?` &nbsp;·&nbsp; ${on} ongoing, ${dn} completed`:''}</p>
+<table><thead><tr><th>#</th><th>Project &amp; scope</th><th>Client</th><th>Location</th><th>Date</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="6">No projects in this list.</td></tr>'}</tbody></table>
+<div class="ft"><span>${contact}</span><span>TLAC Projexels Pvt. Ltd.</span></div>
+</body></html>`;
+    const f=document.createElement('iframe');
+    f.setAttribute('aria-hidden','true');
+    Object.assign(f.style,{position:'fixed',right:'0',bottom:'0',width:'0',height:'0',border:'0',visibility:'hidden'});
+    document.body.appendChild(f);
+    const d=f.contentDocument;d.open();d.write(html);d.close();
+    const go=()=>{try{f.contentWindow.focus();f.contentWindow.print();}catch(e){}setTimeout(()=>f.remove(),60000);};
+    // wait for the logo and fonts so they appear in the print
+    const img=d.querySelector('img');let done=false;const once=()=>{if(!done){done=true;setTimeout(go,250);}};
+    if(img&&!img.complete){img.onload=img.onerror=once;setTimeout(once,2500);}else once();
+  }
+})();
 document.getElementById('selClear').addEventListener('click',()=>{selS=null;selState=null;render();});
 document.addEventListener('click',e=>{if(!e.target.closest('#filters .dd'))closeMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();});
@@ -1204,7 +1283,7 @@ form.querySelectorAll('[required]').forEach(f=>f.addEventListener('input',()=>f.
 // ===== Edit mode: the server turns this on only at the secret editor address =====
 window.TLAC={content:C,getProjects:()=>P.map(({st,...p})=>p),setProjects:list=>{P=list;buildProjects();},
   recalcCapacity,readSettings,applySettings,statesOf};
-if(window.__TLAC_EDIT__){const s=document.createElement('script');s.src='/editor.js?v=5';document.body.appendChild(s);}
+if(window.__TLAC_EDIT__){const s=document.createElement('script');s.src='/editor.js?v=6';document.body.appendChild(s);}
 </script>
 </body>
 </html>
