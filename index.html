@@ -473,14 +473,14 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .fleet ul{list-style:none;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
 .fleet li{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;color:var(--muted)}
 .fleet li b{color:var(--navy);font-weight:600}
-.cap-row{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
-.wf-card,.qa-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.cap-row{display:grid;grid-template-columns:1fr;gap:16px}
+.wf-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
 .wf-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:16px}
-.wf-card h3,.qa-card h3{font-size:1.15rem}
+.wf-card h3{font-size:1.15rem}
 .wf-head span{color:var(--muted);font-size:.9rem}.wf-head span b{font-family:Fraunces,serif;color:var(--navy);font-size:1.3rem}
 .wf-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:var(--line);gap:2px}
 .wf-bar i{display:block;height:100%}
-.wf-legend{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:18px}
+.wf-legend{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin-top:20px}
 .wf-legend li{display:flex;gap:9px;align-items:flex-start;font-size:.84rem;color:var(--muted);line-height:1.35}
 .wf-legend li i{flex:0 0 10px;height:10px;border-radius:3px;margin-top:4px}
 .wf-legend li b{display:block;font-family:Fraunces,serif;color:var(--navy);font-size:1.1rem;font-weight:600}
@@ -539,9 +539,9 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .about,#projects,#gallery,.mg-alt{background:var(--surface)}
 .services,.clients,.resources,.mg-sec:not(.mg-alt){background:var(--bg)}
 /* white cards with a soft shadow on mist sections */
-.services .svc,.resources .fleet,.resources .wf-card,.resources .qa-card,.resources .panel,.mg-sec:not(.mg-alt) .member{background:var(--surface);box-shadow:var(--card-shadow)}
+.services .svc,.resources .fleet,.resources .wf-card,.resources .panel,.mg-sec:not(.mg-alt) .member{background:var(--surface);box-shadow:var(--card-shadow)}
 .resources .fleet:hover{background:var(--surface);box-shadow:var(--card-shadow-hover)}
-.resources .fleet>svg,.resources .qa-card .badges span{background:var(--bg)}
+.resources .fleet>svg{background:var(--bg)}
 .clients .client-row span{background:var(--surface)}
 .clients .client-row span:hover{box-shadow:var(--card-shadow)}
 /* soft mist cards with a hairline on white sections */
@@ -728,17 +728,6 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
         <div class="wf-bar" id="wfBar" role="img" aria-label="Workforce breakdown by role"></div>
         <ul class="wf-legend" id="wfLegend"></ul>
       </div>
-      <div class="qa-card reveal">
-        <h3 data-edit="quality.title">Quality &amp; site support</h3>
-        <div class="badges" data-list="badges" data-list-edit="em">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>In-house road-works testing lab</em></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Cube &amp; beam testing</em></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Total station &amp; 6 auto levels</em></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7.5 15h9"/></svg><em>Sieve &amp; slump test sets</em></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><em>18,000 sq ft shuttering</em></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h11M4 18v-3h8v3M8 15V11l5-5 5 3-2 2-3-1.5L10 12"/><path d="M18 9l2 3h-3"/><circle cx="6" cy="19" r="1"/><circle cx="11" cy="19" r="1"/></svg><em>1,000+ cup-lock &amp; props</em></span>
-        </div>
-      </div>
     </div>
 
     <div class="full-toggle"><button type="button" class="btn btn-outline" id="eqToggle" aria-expanded="false" aria-controls="eqFull">View full equipment list <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -746,8 +735,6 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
         <div class="tabs" id="eqTabs">
           <button class="chip active" data-t="m">Machinery &amp; vehicles</button>
           <button class="chip" data-t="w">Manpower</button>
-          <button class="chip" data-t="s">Shuttering &amp; scaffolding</button>
-          <button class="chip" data-t="t">Survey &amp; testing</button>
         </div>
         <div class="eq-list eq-pane active" data-p="m" data-list="eq-m" data-list-edit="span,b">
           <div class="eq" data-cat="ir" data-short="Route-patrol vehicles" data-key="rpv"><span>Bolero Camper (RPV)</span><b>16</b></div>
@@ -783,22 +770,6 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
           <div class="eq" data-w="25" data-color="#1E3553"><span>Project managers / senior managers</span><b>25</b></div>
           <div class="eq" data-w="24" data-color="#3E5F58"><span>Technical skilled personnel</span><b>24</b></div>
           <div class="eq" data-w="20" data-color="#C9B48A"><span>Supporting staff</span><b>20</b></div>
-        </div>
-        <div class="eq-list eq-pane" data-p="s" data-list="eq-s" data-list-edit="span,b">
-          <div class="eq"><span>Shuttering plates</span><b>18,000 sq ft</b></div>
-          <div class="eq"><span>Tie rods with accessories</span><b>1,200</b></div>
-          <div class="eq"><span>Clamps</span><b>1,000</b></div>
-          <div class="eq"><span>Cup-lock (3 / 2 / 1 m)</span><b>1,000</b></div>
-          <div class="eq"><span>M.S. props (4 / 6 m)</span><b>1,000</b></div>
-          <div class="eq"><span>MS channel 10&prime; / 12&prime;</span><b>250</b></div>
-        </div>
-        <div class="eq-list eq-pane" data-p="t" data-list="eq-t" data-list-edit="span,b">
-          <div class="eq"><span>Auto levels</span><b>6</b></div>
-          <div class="eq"><span>Sieve analysis sets</span><b>4 sets</b></div>
-          <div class="eq"><span>Slump test sets</span><b>4 sets</b></div>
-          <div class="eq"><span>Cube / beam testing machines</span><b>2</b></div>
-          <div class="eq"><span>Total station (South)</span><b>1</b></div>
-          <div class="eq"><span>Full road-works lab set</span><b>1 set</b></div>
         </div>
     </div>
   </div>
@@ -1233,7 +1204,7 @@ form.querySelectorAll('[required]').forEach(f=>f.addEventListener('input',()=>f.
 // ===== Edit mode: the server turns this on only at the secret editor address =====
 window.TLAC={content:C,getProjects:()=>P.map(({st,...p})=>p),setProjects:list=>{P=list;buildProjects();},
   recalcCapacity,readSettings,applySettings,statesOf};
-if(window.__TLAC_EDIT__){const s=document.createElement('script');s.src='/editor.js?v=2';document.body.appendChild(s);}
+if(window.__TLAC_EDIT__){const s=document.createElement('script');s.src='/editor.js?v=5';document.body.appendChild(s);}
 </script>
 </body>
 </html>

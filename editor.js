@@ -695,16 +695,6 @@
       jumpTo('m', `.eq[data-cat="${card.dataset.cat}"]`, 'Change names and numbers here. To add an item to this card, point at one of its rows and click “+ Add similar”.')));
     addJumpButton($('.wf-card'), '✎ Edit workforce numbers', 'The bar, the groups and the total come from the Manpower list', () =>
       jumpTo('w', '.eq', 'Change the groups and numbers here: the bar, the legend and the total update by themselves. Use “+ Add similar” to add a group.'));
-    const qa = $('.qa-card');
-    if (qa) {
-      const wrap = h('<div style="display:flex;gap:8px;flex-wrap:wrap"></div>');
-      qa.appendChild(wrap);
-      [['t', '✎ Survey & testing list'], ['s', '✎ Shuttering list']].forEach(([k, label]) => {
-        const b = addJumpButton(wrap, label, 'Open this list in the full equipment list', () =>
-          jumpTo(k, '.eq', 'Edit the full list here. The chips above are typed in separately: click a chip to change its text, or point at it for “+ Add similar” and “✕ Remove”.'));
-        b.style.marginTop = '14px';
-      });
-    }
     // Headline numbers in the dark strip are totals of the equipment list: jump to the rows behind each one
     const kpiJump = {
       workforce: ['.eq', 'This number is the Manpower total, rounded down (for example 1,719 shows as 1,700+). Change the groups and numbers here and it updates by itself.', 'w'],
