@@ -47,6 +47,14 @@
   .tl-editing .client-row span.has-logo i{position:static;width:auto;height:auto;clip:auto}
   .tl-editing img.tl-img:hover{outline:3px solid #D7A246;outline-offset:-3px;filter:brightness(.92)}
   .tl-flash{animation:tlflash 1.4s ease}
+  .tl-editing [data-list] .ic{cursor:pointer;outline:1.5px dashed rgba(215,162,70,.8);outline-offset:3px}
+  .tl-editing [data-list] .ic:hover{outline-color:#D7A246;transform:scale(1.05)}
+  .tl-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  .tl-icons button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1.5px solid transparent;border-radius:12px;background:#F5F7F4;cursor:pointer;font:500 11.5px/1.25 Inter,system-ui,sans-serif;color:#27313D;text-align:center}
+  .tl-icons button:hover{border-color:#D7A246;background:#FBF4E6}
+  .tl-icons button.on{border-color:#1E3553;background:#EEF2F6}
+  .tl-icons i{width:44px;height:44px;border-radius:12px;background:#1E3553;display:grid;place-items:center}
+  .tl-icons svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .tl-editing [data-list]>.tl-has-del{position:relative}
   .tl-del{position:absolute;top:-9px;right:-9px;z-index:30;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#A2402F;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;padding:0}
   .tl-has-del:hover>.tl-del,.tl-has-del:focus-within>.tl-del,.tl-del:focus{opacity:1;transform:scale(1)}
@@ -268,6 +276,25 @@
     if (item.matches('.eq-pane[data-p=m] .eq')) addCatButton(item);
   }
 
+  /* ---------------------------------------------------------------- icon picker for cards (e.g. Services) */
+  const ICONS = [["Toll barrier", "<rect x=\"3\" y=\"8\" width=\"6\" height=\"13\" rx=\"1\"/><path d=\"M3 12h6M9 11.5h12M12 11.5v2.5M15 11.5v2.5M18 11.5v2.5M2 21h8M6 8V5\"/>"], ["Incident / alert", "<path d=\"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z\"/><path d=\"M12 8v5M12 16h.01\"/>"], ["Road", "<path d=\"M4 20L9 4M20 20L15 4M12 6v2M12 11v2M12 16v2\"/>"], ["Wrench / maintenance", "<path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a2 2 0 0 0 3 3l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/>"], ["Building", "<path d=\"M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6\"/>"], ["Bridge / structures", "<path d=\"M2 18h20M2 13.5c5.5-6 14.5-6 20 0M5 18v-6M19 18v-6M9 18v-7.6M15 18v-7.6M12 18v-8\"/>"], ["Crane", "<path d=\"M5 21V4h2l12 4M7 4l-2 3M7 8h12M17 8v4M15.5 12h3l-1.5 2.5z\"/><path d=\"M3 21h7\"/>"], ["Hard hat", "<path d=\"M3 18h18M5 18a7 7 0 0 1 14 0M10 11V6.5h4V11\"/>"], ["People / manpower", "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20c.8-3.4 3.2-5 6-5s5.2 1.6 6 5\"/><circle cx=\"17\" cy=\"9\" r=\"2.4\"/><path d=\"M16 15c2.4 0 4.2 1.2 5 4\"/>"], ["Security guard", "<path d=\"M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z\"/><circle cx=\"12\" cy=\"10\" r=\"2.2\"/><path d=\"M8.6 16.2c.8-1.7 2-2.5 3.4-2.5s2.6.8 3.4 2.5\"/>"], ["Mining / pickaxe", "<path d=\"M4 20l9.5-9.5\"/><path d=\"M7.5 6c3-2.6 7.6-3 10.8-1.3 1.7 3.2 1.3 7.8-1.3 10.8\"/><path d=\"M12 8.5l3.5 3.5\"/>"], ["Rocks / aggregates", "<path d=\"M2 20l5-8 3.5 3 4-7L22 20z\"/><path d=\"M10.5 15l1.5 5\"/>"], ["Truck / transport", "<path d=\"M2 6h11v10H2zM13 9h4l4 4v3h-8z\"/><circle cx=\"6\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/>"], ["Ambulance", "<path d=\"M2 7h12v10H2zM14 10h4l3 3v4h-7z\"/><circle cx=\"6\" cy=\"17.5\" r=\"1.8\"/><circle cx=\"17\" cy=\"17.5\" r=\"1.8\"/><path d=\"M8 9.5v4M6 11.5h4\"/>"], ["Leaf / horticulture", "<path d=\"M5 19C5 10.5 11 5 20 5c0 9-6 14.5-14 14.5\"/><path d=\"M5 19.5l8-8\"/>"], ["Electrical", "<path d=\"M13 2L4.5 13.5H11L10 22l8.5-11.5H12z\"/>"], ["Water", "<path d=\"M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z\"/><path d=\"M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5\"/>"], ["Housekeeping", "<path d=\"M15 3l-4.5 9\"/><path d=\"M7 12h7.5l1.5 9H5.5z\"/><path d=\"M8.5 16v5M12 16v5\"/>"], ["Quality / checklist", "<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V3h6v1M9 11.5l2 2 4-4M9 17h6\"/>"], ["Briefcase", "<rect x=\"3\" y=\"9\" width=\"18\" height=\"11\" rx=\"1\"/><path d=\"M7 9V5h10v4M9 14h6\"/>"]];
+  function openIconPicker(ic) {
+    const item = ic.closest('[data-list] > *'), list = item && item.parentElement; if (!list) return;
+    const cur = (ic.querySelector('svg') || {}).innerHTML || '';
+    const norm = t => String(t).replace(/\s+/g, '').replace(/"/g, "'");
+    const body = h(`<div><p class="tl-note">Choose the icon for “${esc(((item.querySelector('h3') || {}).textContent || 'this card').trim())}”.</p>
+      <div class="tl-icons">${ICONS.map(([n, d], i) => `<button type="button" data-i="${i}" class="${norm(d) === norm(cur) ? 'on' : ''}" title="${esc(n)}"><i><svg viewBox="0 0 24 24">${d}</svg></i>${esc(n)}</button>`).join('')}</div></div>`);
+    body.addEventListener('click', e => {
+      const b = e.target.closest('button[data-i]'); if (!b) return;
+      ic.innerHTML = '<svg viewBox="0 0 24 24">' + ICONS[+b.dataset.i][1] + '</svg>';
+      afterListChange(list); closePanel();
+      item.classList.add('tl-flash'); setTimeout(() => item.classList.remove('tl-flash'), 1200);
+      toast('Icon changed. Press Save & publish to make it live.', false, 2200);
+    });
+    const cancel = h('<button class="tl-btn" type="button">Cancel</button>'); cancel.onclick = closePanel;
+    panel('Change icon', body, [cancel]);
+  }
+
   /* ---------------------------------------------------------------- drag to reorder (mouse and touch) */
   let drag = null;
   document.addEventListener('pointerdown', e => {
@@ -483,6 +510,8 @@
     document.addEventListener('click', e => {
       if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay,#tl-catmenu')) return;
       if (e.target.closest('.tl-drag')) { e.preventDefault(); e.stopPropagation(); return; }
+      const ic = e.target.closest('[data-list] .ic');
+      if (ic) { e.preventDefault(); e.stopPropagation(); openIconPicker(ic); return; }
       const catBtn = e.target.closest('.tl-cat');
       if (catBtn) { e.preventDefault(); e.stopPropagation(); if (catMenu && catMenu._btn === catBtn) closeCatMenu(); else openCatMenu(catBtn); return; }
       if (catMenu && !e.target.closest('#tl-catmenu')) closeCatMenu();
