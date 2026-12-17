@@ -52,13 +52,33 @@
   .tl-has-del:hover>.tl-del,.tl-has-del:focus-within>.tl-del,.tl-del:focus{opacity:1;transform:scale(1)}
   .tl-del:hover{background:#7F2F22;transform:scale(1.1)!important}
   .tl-del.in{top:8px;right:8px}
-  @media(pointer:coarse){.tl-del{opacity:1;transform:none;width:30px;height:30px;font-size:14px;top:-11px;right:-11px}.tl-del.in{top:8px;right:8px}}
+  .tl-drag{position:absolute;top:-9px;left:-9px;z-index:30;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#1E3553;color:#fff;font:700 13px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}
+  .tl-drag.in{top:8px;left:8px}
+  .tl-has-del:hover>.tl-drag,.tl-drag:focus{opacity:1;transform:scale(1)}
+  .tl-drag:hover{background:#D7A246;color:#16283F}
+  .tl-dragging{opacity:.3!important;outline:2px dashed #D7A246!important;outline-offset:2px}
+  .tl-ghost{position:fixed;z-index:9500;pointer-events:none;opacity:.92;box-shadow:0 18px 40px rgba(8,20,36,.35);border-radius:12px;transform:rotate(1.5deg) scale(1.02);transition:none!important;margin:0!important}
+  .tl-ghost .tl-del,.tl-ghost .tl-drag,.tl-ghost .tl-cat{display:none!important}
+  body.tl-drag-on,body.tl-drag-on *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+  @media(pointer:coarse){.tl-del,.tl-drag{opacity:1;transform:none;width:30px;height:30px;font-size:14px;top:-11px}.tl-del{right:-11px}.tl-drag{left:-11px}.tl-del.in{top:8px;right:8px}.tl-drag.in{top:8px;left:8px}}
   .tl-editing .eq-pane[data-p=m] .eq>b{order:2}
   .tl-cat{order:1;margin-left:auto;flex:0 1 auto;max-width:48%;overflow:hidden;text-overflow:ellipsis;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border:1px solid transparent;border-radius:999px;padding:1px 8px 1px 9px;cursor:pointer;white-space:nowrap}
   .tl-cat::after{content:" ▾";font-size:9px;opacity:.7}
   .tl-cat:hover,.tl-cat[aria-expanded=true]{border-color:#6F8F7E;background:#DCE8DF}
   .tl-cat.none{color:#8E2F20;background:#FBE9E5}
   @media(pointer:coarse){.tl-cat{font-size:12px;padding:5px 10px}}
+  /* small phones: the section label goes on its own line under the name, and corner buttons stay on screen */
+  @media(max-width:430px){
+    .tl-editing .eq-pane[data-p=m] .eq{flex-wrap:wrap;row-gap:4px}
+    .tl-editing .eq-pane[data-p=m] .eq>span:first-child{flex:1 1 calc(100% - 64px);min-width:0}
+    .tl-editing .eq-pane[data-p=m] .eq>b{flex:0 0 auto}
+    .tl-cat{order:3;flex:0 0 auto;margin:0 auto 0 0;max-width:100%}
+    .tl-del:not(.in){right:-5px}.tl-drag:not(.in){left:-5px}
+    .tl-editing .eq-pane .eq>.tl-del,.tl-editing .eq-pane .eq>.tl-drag{top:auto;bottom:4px;width:28px;height:28px}
+    .tl-editing .eq-pane .eq>.tl-del{right:0}
+    .tl-editing .eq-pane .eq>.tl-drag{left:auto;right:36px}
+    .tl-editing .eq-pane[data-p=w] .eq{padding-bottom:40px}
+  }
   #tl-catmenu{position:absolute;z-index:9001;min-width:200px;background:#fff;border:1px solid #DDE3DD;border-radius:12px;box-shadow:0 12px 30px rgba(22,40,63,.18);padding:6px;font:500 13.5px/1.3 Inter,system-ui,sans-serif;color:#27313D}
   #tl-catmenu .hd{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#6B7785;padding:6px 10px 4px}
   #tl-catmenu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;cursor:pointer;font:inherit;color:inherit}
@@ -203,12 +223,12 @@
   /* ---------------------------------------------------------------- cleaning (what gets saved) */
   function cleanInner(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll('script,style,iframe,object,embed,.tl-del,.tl-cat').forEach(x => x.remove());
+    c.querySelectorAll('script,style,iframe,object,embed,.tl-del,.tl-cat,.tl-drag').forEach(x => x.remove());
     [c, ...c.querySelectorAll('*')].forEach(x => {
       if (x !== c) {
         x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck');
         if (/^Click to (replace this photo|add or change this logo)$/.test(x.getAttribute('title') || '')) x.removeAttribute('title');
-        x.classList.remove('tl-img', 'tl-flash', 'in', 'tl-has-del');
+        x.classList.remove('tl-img', 'tl-flash', 'in', 'tl-has-del', 'tl-dragging');
         if (x.getAttribute('class') === '') x.removeAttribute('class');
         Array.from(x.attributes).forEach(a => { if (/^on/i.test(a.name)) x.removeAttribute(a.name); });
       }
@@ -238,11 +258,66 @@
     const del = document.createElement('button');
     del.type = 'button'; del.className = 'tl-del'; del.textContent = '✕';
     del.title = 'Remove this item'; del.setAttribute('aria-label', 'Remove this item'); del.setAttribute('contenteditable', 'false');
-    // cards that clip their edges get the button just inside the corner instead
-    if (getComputedStyle(item).overflow !== 'visible') del.classList.add('in');
-    item.classList.add('tl-has-del'); item.appendChild(del);
+    $$(':scope > .tl-drag', item).forEach(b => b.remove());
+    const grip = document.createElement('button');
+    grip.type = 'button'; grip.className = 'tl-drag'; grip.textContent = '⠿';
+    grip.title = 'Drag to move'; grip.setAttribute('aria-label', 'Drag to move this item'); grip.setAttribute('contenteditable', 'false');
+    // cards that clip their edges get the buttons just inside the corners instead
+    if (getComputedStyle(item).overflow !== 'visible') { del.classList.add('in'); grip.classList.add('in'); }
+    item.classList.add('tl-has-del'); item.appendChild(del); item.appendChild(grip);
     if (item.matches('.eq-pane[data-p=m] .eq')) addCatButton(item);
   }
+
+  /* ---------------------------------------------------------------- drag to reorder (mouse and touch) */
+  let drag = null;
+  document.addEventListener('pointerdown', e => {
+    const grip = e.target.closest && e.target.closest('.tl-drag'); if (!grip || e.button > 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const item = grip.parentElement, list = item.parentElement, r = item.getBoundingClientRect();
+    const ghost = item.cloneNode(true); ghost.classList.add('tl-ghost'); ghost.removeAttribute('id');
+    $$('[contenteditable]', ghost).forEach(x => x.removeAttribute('contenteditable'));
+    Object.assign(ghost.style, { width: r.width + 'px', height: r.height + 'px', left: r.left + 'px', top: r.top + 'px' });
+    document.body.appendChild(ghost);
+    item.classList.add('tl-dragging'); document.body.classList.add('tl-drag-on');
+    itembar.style.display = 'none'; closeCatMenu && closeCatMenu();
+    drag = { item, list, ghost, dx: e.clientX - r.left, dy: e.clientY - r.top, start: listItems(list).indexOf(item), x: e.clientX, y: e.clientY, raf: 0 };
+    try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+  }, true);
+  function dragMove(x, y) {
+    const d = drag; if (!d) return;
+    d.ghost.style.left = (x - d.dx) + 'px'; d.ghost.style.top = (y - d.dy) + 'px';
+    const under = document.elementFromPoint(x, y);
+    const target = under && under.closest && under.closest('[data-list] > *');
+    if (!target || target === d.item || target.parentElement !== d.list) return;
+    const items = listItems(d.list), from = items.indexOf(d.item), to = items.indexOf(target);
+    d.list.insertBefore(d.item, to > from ? target.nextElementSibling : target);
+  }
+  function autoScroll() {
+    const d = drag; if (!d) return;
+    const edge = 70, bottomBar = ($('#tl-bar') || { offsetHeight: 0 }).offsetHeight;
+    let v = 0;
+    if (d.y < edge) v = -Math.ceil((edge - d.y) / 4);
+    else if (d.y > innerHeight - bottomBar - edge) v = Math.ceil((d.y - (innerHeight - bottomBar - edge)) / 4);
+    if (v) { scrollBy(0, v); dragMove(d.x, d.y); }
+    d.raf = requestAnimationFrame(autoScroll);
+  }
+  document.addEventListener('pointermove', e => {
+    if (!drag) return; e.preventDefault();
+    drag.x = e.clientX; drag.y = e.clientY; dragMove(e.clientX, e.clientY);
+    if (!drag.raf) drag.raf = requestAnimationFrame(autoScroll);
+  }, { passive: false });
+  function dragEnd() {
+    const d = drag; if (!d) return; drag = null;
+    cancelAnimationFrame(d.raf); d.ghost.remove();
+    d.item.classList.remove('tl-dragging'); document.body.classList.remove('tl-drag-on');
+    if (listItems(d.list).indexOf(d.item) !== d.start) {
+      afterListChange(d.list);
+      d.item.classList.add('tl-flash'); setTimeout(() => d.item.classList.remove('tl-flash'), 1200);
+      toast('Moved. Press Save & publish to make it live.', false, 2200);
+    }
+  }
+  document.addEventListener('pointerup', dragEnd);
+  document.addEventListener('pointercancel', dragEnd);
 
   /* ---------------------------------------------------------------- fleet section picker on equipment rows */
   // Labels always use the card's own title, so renaming a card renames its labels too
@@ -307,6 +382,7 @@
   let current = null, hideTimer = null;
 
   function showItembar(item) {
+    if (typeof drag !== 'undefined' && drag) return;
     clearTimeout(hideTimer);
     const list = item.parentElement;
     if (!list || !list.hasAttribute('data-list') || !item.offsetParent) return;
@@ -406,6 +482,7 @@
   function wireEvents() {
     document.addEventListener('click', e => {
       if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay,#tl-catmenu')) return;
+      if (e.target.closest('.tl-drag')) { e.preventDefault(); e.stopPropagation(); return; }
       const catBtn = e.target.closest('.tl-cat');
       if (catBtn) { e.preventDefault(); e.stopPropagation(); if (catMenu && catMenu._btn === catBtn) closeCatMenu(); else openCatMenu(catBtn); return; }
       if (catMenu && !e.target.closest('#tl-catmenu')) closeCatMenu();
