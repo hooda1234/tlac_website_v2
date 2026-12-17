@@ -150,8 +150,8 @@ header{position:sticky;top:0;z-index:50;background:rgba(244,246,243,.88);backdro
 .proj:hover{box-shadow:var(--shadow)}
 .proj .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tag{font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
-.tag.on{background:var(--sage-50);color:#3F6652}
-.tag.done{background:var(--amber-soft);color:#8A6420}
+.tag.on{background:var(--amber-soft);color:#8A6420}
+.tag.done{background:var(--sage-50);color:#3F6652}
 .proj .date{font-size:.8rem;color:var(--muted)}
 .proj h4{font-family:Fraunces,serif;font-size:1.08rem;color:var(--navy);font-weight:600;line-height:1.3}
 .proj .meta{font-size:.85rem;color:var(--muted);display:flex;gap:6px 16px;flex-wrap:wrap}
@@ -414,8 +414,41 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
 .st-pair{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.3}
 .st-pair .dot{flex:0 0 8px}
 .st-note{margin:14px 2px 0;font-size:.84rem;color:var(--muted)}
+/* PROJECT MAP */
+.proj-layout{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:28px;align-items:start}
+.map-card{position:sticky;top:92px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px}
+.map-wrap{position:relative;aspect-ratio:612/696;width:100%}
+.map-wrap svg{display:block;width:100%;height:100%;overflow:visible}
+.india .st path{fill:#DFE5EA;stroke:#fff;stroke-width:.8;stroke-linejoin:round;transition:fill .25s,opacity .25s}
+.india .st path.hl{cursor:pointer}
+.india[data-mode=none] .st path.hl,.india[data-mode=all] .st path.hl,.india[data-mode=none] .mk circle,.india[data-mode=all] .mk circle{fill:var(--navy)}
+.india[data-mode=on] .st path.hl,.india[data-mode=on] .mk circle{fill:var(--amber)}
+.india[data-mode=done] .st path.hl,.india[data-mode=done] .mk circle{fill:#6F9C85}
+.india .st path.hl:hover,.india .st path.hov{filter:brightness(1.15)}
+.india.has-sel .st path.hl:not(.sel),.india.has-sel .mk circle:not(.sel){opacity:.4}
+.india .st path.sel{stroke:#16283F;stroke-width:2}
+.india .mk circle{stroke:#fff;stroke-width:1.6;cursor:pointer}
+.india .mk circle.sel{stroke:#16283F;stroke-width:2.2}
+.map-tip{position:absolute;z-index:6;pointer-events:none;background:var(--navy);color:#fff;border-radius:10px;padding:8px 11px;font-size:.8rem;line-height:1.4;box-shadow:0 10px 24px rgba(22,40,63,.25);white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
+.map-tip b{display:block;font-size:.88rem}
+.map-tip .tp{display:flex;gap:10px;color:#C9D4DE}
+.map-tip .tp i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.map-legend{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.map-legend li{display:flex;align-items:center;gap:7px;transition:color .2s}
+.map-legend li.on{color:var(--navy);font-weight:600}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}
+.sw.all{background:var(--navy)}.sw.on{background:var(--amber)}.sw.done{background:#6F9C85}
+.map-hint{text-align:center;font-size:.78rem;color:var(--muted);margin-top:6px}
+.map-credit{text-align:center;font-size:.66rem;color:#9AA6B2;margin-top:2px}
+.proj-main{min-width:0}
+.proj-main .state-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.proj-main .proj-grid{grid-template-columns:repeat(2,1fr)}
+@media (max-width:980px){.proj-layout{grid-template-columns:1fr;gap:20px}.map-card{position:static;max-width:460px;width:100%;margin:0 auto}}
+@media (max-width:640px){.proj-main .proj-grid{grid-template-columns:1fr}}
+@media (max-width:480px){.proj-main .state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{padding:14px 12px 10px}}
+@media print{.map-card{display:none}}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.dot.on{background:#6F9C85}.dot.done{background:var(--amber)}
+.dot.on{background:var(--amber)}.dot.done{background:#6F9C85}
 @media (max-width:1100px){.state-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:760px){.state-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -677,11 +710,26 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
           <button type="button" class="pr-item" data-p="done" role="menuitem"><span>Completed</span><b></b></button>
         </div></div>
     </div>
+    <div class="proj-layout">
+    <aside class="map-card reveal" aria-label="Project map">
+      <div class="map-wrap" id="indiaMap"></div>
+      <div class="map-tip" id="mapTip" hidden></div>
+      <ul class="map-legend" id="mapLegend">
+        <li data-m="all"><i class="sw all"></i>All projects</li>
+        <li data-m="on"><i class="sw on"></i>Ongoing</li>
+        <li data-m="done"><i class="sw done"></i>Completed</li>
+      </ul>
+      <p class="map-hint">Tap a highlighted state to see its projects.</p>
+      <p class="map-credit">Map outline: svg-maps (CC BY 4.0). Not to scale.</p>
+    </aside>
+    <div class="proj-main">
     <div class="sel-bar" id="selBar" hidden><span id="selText"></span><button type="button" class="sel-clear" id="selClear">&times; Clear</button></div>
     <div class="state-grid" id="stateGrid"></div>
     <p class="st-note" id="stateNote" hidden><span data-edit="projects.stateNote">Projects spanning more than one state are counted in each state.</span></p>
     <div class="proj-grid" id="projGrid" hidden></div>
     <div class="more"><button class="btn btn-primary" id="moreBtn">Show all projects</button></div>
+    </div>
+    </div>
   </div>
 </section>
 
@@ -1040,6 +1088,7 @@ if(typeof render==='function')render();
 }
 function closeMenus(except){document.querySelectorAll('#filters .dd').forEach(dd=>{if(dd!==except){dd.classList.remove('open');dd.querySelector('.dd-btn').setAttribute('aria-expanded','false');}});}
 function render(){
+  if(typeof paintMap==='function')paintMap();
   const active=selS!==null;
   stateGrid.hidden=active; grid.hidden=!active; selBar.hidden=!active;
   document.querySelectorAll('#filters .dd').forEach(dd=>dd.querySelector('.dd-btn').classList.toggle('active',dd.dataset.s===selS));
@@ -1064,6 +1113,44 @@ document.getElementById('filters').addEventListener('click',e=>{
   closeMenus(dd);dd.classList.toggle('open',open);btn.setAttribute('aria-expanded',open);
 });
 stateGrid.addEventListener('click',e=>{const t=e.target.closest('.st-tile');if(t)choose('all',t.dataset.state);});
+// India map: states with projects are coloured by the selected filter; click a state to filter by it
+var paintMap=null;
+(function(){
+  const host=document.getElementById('indiaMap');if(!host)return;
+  const tip=document.getElementById('mapTip'),legend=document.getElementById('mapLegend');
+  const SMALL=['Delhi','Chandigarh','Puducherry','Goa','Dadra, Daman & Diu','Lakshadweep'];
+  let svg=null;
+  const namesOf=el=>el.dataset.st.split('|');
+  const total=(s,names)=>names.reduce((a,n)=>Math.max(a,count(s,n)),0);
+  const pick=names=>names.find(n=>count('all',n)>0)||names[0];
+  paintMap=function(){
+    if(!svg)return;
+    const mode=selS||'none',s=selS||'all';
+    svg.setAttribute('data-mode',mode);svg.classList.toggle('has-sel',!!selState);
+    svg.querySelectorAll('.st path').forEach(pth=>{const ns=namesOf(pth);pth.classList.toggle('hl',total(s,ns)>0);pth.classList.toggle('sel',!!selState&&ns.includes(selState));});
+    svg.querySelectorAll('.mk circle').forEach(c=>{const ns=namesOf(c),on=total(s,ns)>0;c.style.display=on?'':'none';c.classList.toggle('sel',!!selState&&ns.includes(selState));});
+    legend.querySelectorAll('li').forEach(li=>li.classList.toggle('on',li.dataset.m===(selS||'all')));
+  };
+  function showTip(el,x,y){
+    const n=pick(namesOf(el)),a=count('all',n),o=count('on',n),d=count('done',n);
+    tip.innerHTML=`<b>${esc(n)}</b>${a} project${a===1?'':'s'}<div class="tp">${o?`<span><i style="background:var(--amber)"></i>${o} ongoing</span>`:''}${d?`<span><i style="background:#6F9C85"></i>${d} completed</span>`:''}</div>`;
+    const r=host.getBoundingClientRect();tip.style.left=(x-r.left)+'px';tip.style.top=(y-r.top)+'px';tip.hidden=false;
+  }
+  fetch('/india-map.svg').then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+    host.innerHTML=t;svg=host.querySelector('svg');if(!svg)return;
+    // dots for regions too small to see on the map
+    const mk=svg.querySelector('.mk');
+    svg.querySelectorAll('.st path').forEach(pth=>{const ns=namesOf(pth);if(!ns.some(n=>SMALL.includes(n)))return;
+      const b=pth.getBBox();const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',b.x+b.width/2);c.setAttribute('cy',b.y+b.height/2);c.setAttribute('r',6);c.dataset.st=pth.dataset.st;mk.appendChild(c);});
+    svg.addEventListener('mousemove',e=>{const el=e.target.closest('.hl,.mk circle');if(!el||el.style.display==='none'){tip.hidden=true;return;}showTip(el,e.clientX,e.clientY);});
+    svg.addEventListener('mouseleave',()=>{tip.hidden=true;});
+    svg.addEventListener('click',e=>{const el=e.target.closest('.hl,.mk circle');if(!el)return;const n=pick(namesOf(el));
+      tip.hidden=true;if(selState===n){selState=null;render();}else choose(selS||'all',n);
+      const pg=document.getElementById('selBar');if(pg&&innerWidth<=980)setTimeout(()=>pg.scrollIntoView({behavior:'smooth',block:'start'}),60);});
+    paintMap();
+  }).catch(()=>{host.closest('.map-card').style.display='none';});
+})();
 // Print the project list (all / ongoing / completed) as a clean, branded A4 page
 (function(){
   const box=document.getElementById('printProj');if(!box)return;
@@ -1106,7 +1193,7 @@ td.n{color:#8A96A3;width:26px}td.nw{white-space:nowrap}
 td b{color:#1E3553;font-weight:600}
 .w{font-size:9pt;color:#5B6875;margin-top:2px}
 .tag{display:inline-block;font-size:8pt;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.tag.on{background:#E7F0EA;color:#2F5A43}.tag.done{background:#ECEEF2;color:#4A5563}
+.tag.on{background:#F6EBD5;color:#8A6420}.tag.done{background:#E7F0EA;color:#2F5A43}
 .ft{margin-top:14px;padding-top:8px;border-top:1px solid #DDE3DD;font-size:8.5pt;color:#8A96A3;display:flex;justify-content:space-between}
 </style></head><body>
 <div class="hd"><img src="${esc(logo)}" alt=""><div class="co"><b>TLAC Projexels Pvt. Ltd.</b><span>Highway &amp; Infrastructure Services</span></div><div class="meta">Printed ${esc(today)}</div></div>
