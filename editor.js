@@ -47,6 +47,12 @@
   .tl-editing .client-row span.has-logo i{position:static;width:auto;height:auto;clip:auto}
   .tl-editing img.tl-img:hover{outline:3px solid #D7A246;outline-offset:-3px;filter:brightness(.92)}
   .tl-flash{animation:tlflash 1.4s ease}
+  .tl-editing [data-list]>.tl-has-del{position:relative}
+  .tl-del{position:absolute;top:-9px;right:-9px;z-index:30;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#A2402F;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s;padding:0}
+  .tl-has-del:hover>.tl-del,.tl-has-del:focus-within>.tl-del,.tl-del:focus{opacity:1;transform:scale(1)}
+  .tl-del:hover{background:#7F2F22;transform:scale(1.1)!important}
+  .tl-del.in{top:8px;right:8px}
+  @media(pointer:coarse){.tl-del{opacity:1;transform:none;width:30px;height:30px;font-size:14px;top:-11px;right:-11px}.tl-del.in{top:8px;right:8px}}
   .tl-editing .eq-pane[data-p=m] .eq::after{order:1;margin-left:auto;flex:0 0 auto;align-self:center;font:600 11px/1.6 Inter,system-ui,sans-serif;color:#3E6B55;background:#E9EFEA;border-radius:999px;padding:1px 8px}
   .tl-editing .eq-pane[data-p=m] .eq>b{order:2}
   .tl-editing .eq-pane[data-p=m] .eq[data-cat=ir]::after{content:"Incident"}
@@ -192,12 +198,12 @@
   /* ---------------------------------------------------------------- cleaning (what gets saved) */
   function cleanInner(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll('script,style,iframe,object,embed').forEach(x => x.remove());
+    c.querySelectorAll('script,style,iframe,object,embed,.tl-del').forEach(x => x.remove());
     [c, ...c.querySelectorAll('*')].forEach(x => {
       if (x !== c) {
         x.removeAttribute('contenteditable'); x.removeAttribute('spellcheck');
         if (/^Click to (replace this photo|add or change this logo)$/.test(x.getAttribute('title') || '')) x.removeAttribute('title');
-        x.classList.remove('tl-img', 'tl-flash', 'in');
+        x.classList.remove('tl-img', 'tl-flash', 'in', 'tl-has-del');
         if (x.getAttribute('class') === '') x.removeAttribute('class');
         Array.from(x.attributes).forEach(a => { if (/^on/i.test(a.name)) x.removeAttribute(a.name); });
       }
@@ -223,6 +229,21 @@
   function prepareItem(item, sel) {
     $$(sel, item).forEach(t => { if (!t.hasAttribute('data-count')) makeEditable(t); });
     $$('img', item).forEach(makeImg);
+    $$(':scope > .tl-del', item).forEach(b => b.remove());
+    const del = document.createElement('button');
+    del.type = 'button'; del.className = 'tl-del'; del.textContent = '✕';
+    del.title = 'Remove this item'; del.setAttribute('aria-label', 'Remove this item'); del.setAttribute('contenteditable', 'false');
+    // cards that clip their edges get the button just inside the corner instead
+    if (getComputedStyle(item).overflow !== 'visible') del.classList.add('in');
+    item.classList.add('tl-has-del'); item.appendChild(del);
+  }
+  function removeItem(item) {
+    const list = item.parentElement; if (!list) return;
+    if (listItems(list).length <= 1) { toast('This is the last one, so it can’t be removed. Change its text instead.', true); return; }
+    if (!confirm('Remove this item?')) return;
+    item.remove(); itembar.style.display = 'none'; current = null;
+    afterListChange(list);
+    toast('Removed. Press Save & publish to make it live, or Discard to undo.', false, 3000);
   }
 
   function listItems(list) { return Array.from(list.children); }
@@ -298,12 +319,7 @@
       const lg = item.querySelector('img.c-logo'); if (lg) { lg.removeAttribute('src'); lg.alt = ''; }
       item.classList.remove('has-logo'); toast('Logo removed. The name will show instead.', false, 2000);
     }
-    else if (m === 'del') {
-      if (listItems(list).length <= 1) { toast('This is the last one, so it can’t be removed. Change its text instead.', true); return; }
-      if (!confirm('Remove this item?')) return;
-      item.remove(); itembar.style.display = 'none'; current = null;
-      afterListChange(list); return;
-    }
+    else if (m === 'del') { removeItem(item); return; }
     else return;
     afterListChange(list);
     showItembar(item.isConnected ? item : list.firstElementChild);
@@ -343,6 +359,8 @@
   function wireEvents() {
     document.addEventListener('click', e => {
       if (e.target.closest('#tl-bar,#tl-itembar,#tl-overlay')) return;
+      const del = e.target.closest('.tl-del');
+      if (del) { e.preventDefault(); e.stopPropagation(); removeItem(del.parentElement); return; }
       const img = e.target.closest('img');
       if (img && imgs.has(img)) { e.preventDefault(); e.stopPropagation(); imgTarget = img; fileInput.click(); return; }
       const contact = e.target.closest('[data-set],a[href*="wa.me/"]');
