@@ -1029,6 +1029,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
               <span><b id="cvName">Upload your CV *</b><small id="cvHint">PDF, DOC or DOCX &middot; up to 5 MB &middot; click or drop the file here</small></span>
               <input type="file" name="cv" id="cvFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
             </label>
+            <p class="f-err" id="cvErr" role="alert" style="margin:6px 0 0;min-height:0"></p>
           </div>
           <label class="check consent full"><input type="checkbox" name="consent" value="yes" required> <span>I agree that TLAC Projexels Pvt. Ltd. may store my details and CV for up to 12 months to consider me for current and future roles. *</span></label>
         </div>
@@ -1560,10 +1561,14 @@ function showOther(){
 (function(){
   const f=document.getElementById('applyForm');if(!f)return;
   const file=document.getElementById('cvFile'),drop=document.getElementById('cvDrop'),nm=document.getElementById('cvName'),hint=document.getElementById('cvHint'),
-        err=document.getElementById('applyErr'),btn=document.getElementById('applyBtn'),done=document.getElementById('applyDone');
+        err=document.getElementById('applyErr'),cvErr=document.getElementById('cvErr'),btn=document.getElementById('applyBtn'),done=document.getElementById('applyDone');
   const OK=/\.(pdf|docx?)$/i, MAX=5*1024*1024;
-  const showFile=()=>{const x=file.files[0];drop.classList.remove('invalid');
+  const showFile=()=>{const x=file.files[0];drop.classList.remove('invalid');cvErr.textContent='';
     if(!x){nm.textContent='Upload your CV *';hint.textContent='PDF, DOC or DOCX · up to 5 MB · click or drop the file here';return;}
+    // Check the file straight away, so a wrong file is caught before the person fills in everything else
+    const bad=!OK.test(x.name)?'“'+x.name+'” is not a PDF or Word file. Please choose your CV as a PDF, DOC or DOCX.'
+      :x.size>MAX?'“'+x.name+'” is larger than 5 MB. Please choose a smaller file.':x.size<100?'“'+x.name+'” looks empty. Please choose your CV again.':'';
+    if(bad){file.value='';drop.classList.add('invalid');nm.textContent='Upload your CV *';hint.textContent='PDF, DOC or DOCX · up to 5 MB · click or drop the file here';cvErr.textContent=bad;return;}
     nm.textContent=x.name;hint.textContent=(x.size<1048576?Math.max(1,Math.round(x.size/1024))+' KB':(x.size/1048576).toFixed(1)+' MB')+' · click to choose a different file';err.textContent='';};
   file.addEventListener('change',showFile);
   const pos=document.getElementById('applyPos');
