@@ -38,6 +38,8 @@ export async function onRequestPost({ request, env }) {
     experience: clean(form.get('experience'), 40),
     message: clean(form.get('message'), 1500),
   };
+  if (a.position === 'Others') a.position = clean('Others: ' + clean(form.get('position_other'), 100), 120);
+  if (a.position === 'Others:') a.position = '';
   if (!a.name || !a.phone || !a.email || !a.position) return json({ error: 'Please fill in your name, phone, email and position' }, 400);
   if (!/^\S+@\S+\.\S+$/.test(a.email)) return json({ error: 'Please check your email address' }, 400);
   if (!/^[+\d][\d\s()-]{6,19}$/.test(a.phone)) return json({ error: 'Please check your phone number' }, 400);
