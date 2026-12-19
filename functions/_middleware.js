@@ -112,6 +112,20 @@ async function countVisit(request, env) {
   const cc = (request.cf && request.cf.country) || '??';
   st.countries = st.countries || {};
   st.countries[cc] = (st.countries[cc] || 0) + 1;
+  // Approximate state / region (worked out by Cloudflare from the connection; only the running total is kept)
+  const region = String((request.cf && request.cf.region) || '').slice(0, 60) || 'Unknown';
+  const rk = cc + '|' + region;
+  if (!st.regions) { st.regions = {}; st.regionsFrom = day; }
+  st.regions[rk] = (st.regions[rk] || 0) + 1;
+  // Approximate city (Cloudflare has no district names; the city usually tells the district)
+  const city = String((request.cf && request.cf.city) || '').slice(0, 60) || 'Unknown';
+  const ck = rk + '|' + city;
+  st.cities = st.cities || {};
+  st.cities[ck] = (st.cities[ck] || 0) + 1;
+  const ckeys = Object.keys(st.cities);
+  if (ckeys.length > 300) { // keep the stored list small: drop the least-visited cities
+    st.cities = Object.fromEntries(Object.entries(st.cities).sort((a, b) => b[1] - a[1]).slice(0, 250));
+  }
   await env.SITE.put('stats', JSON.stringify(st));
 }
 
