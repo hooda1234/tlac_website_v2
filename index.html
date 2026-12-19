@@ -259,13 +259,6 @@ footer .legal{width:100%;color:rgba(255,255,255,.45);font-size:.8rem;border-top:
 .crumbs a{text-decoration:none;color:#F0CD8A}
 .mg-sec{padding:80px 0}
 /* Careers page */
-.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;margin-top:28px}
-.job{background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:8px}
-.job h3{font-size:1.15rem;margin:0;color:var(--navy)}
-.job .job-meta{font-size:.82rem;font-weight:600;color:#3F6652;letter-spacing:.02em}
-.job p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.55}
-.job .job-apply{margin-top:auto;padding-top:8px;font-weight:600;font-size:.9rem;color:var(--navy);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
-.job .job-apply:hover{text-decoration:underline}
 .apply-wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:start}
 .apply-side h2{margin:10px 0 12px}
 .apply-side p{color:var(--muted);line-height:1.6}
@@ -282,6 +275,7 @@ footer .legal{width:100%;color:rgba(255,255,255,.45);font-size:.8rem;border-top:
 .cv-drop small{display:block;color:var(--muted);font-weight:400;font-size:.8rem;margin-top:2px}
 .f-grid .cv-drop{position:relative;overflow:hidden}
 .f-grid .cv-drop input{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.f-grid [hidden]{display:none!important}
 .f-grid .check.consent{align-items:flex-start;font-size:.82rem;line-height:1.5}
 .f-grid .check.consent input{margin-top:2px;flex:0 0 18px}
 .apply-done{text-align:center;padding:30px 10px}
@@ -996,19 +990,6 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
   </div>
 </section>
 
-<section class="mg-sec">
-  <div class="wrap">
-    <div class="mg-head">
-      <span class="eyebrow" data-edit="careers.eyebrow">Opportunities</span>
-      <h2 data-edit="careers.openTitle">Current openings</h2>
-      <p class="lede" data-edit="careers.openText">Roles we are hiring for right now. Don&rsquo;t see a match? Send us your CV anyway and we&rsquo;ll contact you when a suitable position opens.</p>
-    </div>
-    <div class="jobs" data-list="openings" data-list-edit="h3,.job-meta,p">
-      <article class="job"><h3>General application</h3><span class="job-meta">All departments &middot; Pan-India sites</span><p>Share your CV and the kind of work you are looking for. Our HR team reviews every application.</p><a class="job-apply" href="#apply">Apply now &rarr;</a></article>
-    </div>
-  </div>
-</section>
-
 <section class="mg-sec mg-alt" id="apply">
   <div class="wrap apply-wrap">
     <div class="apply-side">
@@ -1029,6 +1010,7 @@ header,.modal-backdrop{-webkit-backdrop-filter:blur(10px)}
           <label>Phone *<input name="phone" type="tel" required maxlength="20" autocomplete="tel" placeholder="+91"></label>
           <label>Email *<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
           <label>Position applying for *<select name="position" required id="applyPos"><option value="">Select a position</option></select></label>
+          <label class="full" id="posOtherWrap" hidden>Please type the position you are applying for *<input name="position_other" id="posOther" maxlength="100" placeholder="e.g. Accountant, Electrician, Driver"></label>
           <label>Current city / state<input name="location" maxlength="100" placeholder="e.g. Palwal, Haryana"></label>
           <label>Total experience
             <select name="experience">
@@ -1562,15 +1544,19 @@ function route(){
 window.addEventListener('hashchange',route);route();
 
 // ===== Careers: job application with CV upload =====
+// The position list always follows the Services section: add, rename or delete a service there and it changes here too.
 function fillPositions(){
   const sel=document.getElementById('applyPos');if(!sel)return;
-  const cur=sel.value, titles=[...document.querySelectorAll('[data-list="openings"] .job h3')].map(h=>h.textContent.trim()).filter(Boolean);
-  if(!titles.some(t=>/general/i.test(t)))titles.push('General application');
+  const cur=sel.value, titles=[...new Set([...document.querySelectorAll('[data-list="services"] > * h3')].map(h=>h.textContent.replace(/\s+/g,' ').trim()).filter(Boolean))];
+  titles.push('Others');
   sel.innerHTML='<option value="">Select a position</option>'+titles.map(t=>`<option>${esc(t)}</option>`).join('');
   if(titles.includes(cur))sel.value=cur;
+  showOther();
 }
-document.addEventListener('click',e=>{const a=e.target.closest('.job-apply');if(!a||window.__TLAC_EDIT__)return;
-  const t=a.closest('.job').querySelector('h3');fillPositions();const sel=document.getElementById('applyPos');if(t&&sel){sel.value=t.textContent.trim();}});
+function showOther(){
+  const sel=document.getElementById('applyPos'),w=document.getElementById('posOtherWrap'),o=document.getElementById('posOther');if(!sel||!w)return;
+  const on=sel.value==='Others';w.hidden=!on;o.required=on;if(!on)o.classList.remove('invalid');
+}
 (function(){
   const f=document.getElementById('applyForm');if(!f)return;
   const file=document.getElementById('cvFile'),drop=document.getElementById('cvDrop'),nm=document.getElementById('cvName'),hint=document.getElementById('cvHint'),
@@ -1580,13 +1566,16 @@ document.addEventListener('click',e=>{const a=e.target.closest('.job-apply');if(
     if(!x){nm.textContent='Upload your CV *';hint.textContent='PDF, DOC or DOCX · up to 5 MB · click or drop the file here';return;}
     nm.textContent=x.name;hint.textContent=(x.size<1048576?Math.max(1,Math.round(x.size/1024))+' KB':(x.size/1048576).toFixed(1)+' MB')+' · click to choose a different file';err.textContent='';};
   file.addEventListener('change',showFile);
+  const pos=document.getElementById('applyPos');
+  pos.addEventListener('change',()=>{showOther();if(pos.value==='Others')setTimeout(()=>document.getElementById('posOther').focus(),0);});
+  pos.addEventListener('focus',fillPositions);
   drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();}});
   ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('drag');}));
   ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('drag');}));
   drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length){file.files=e.dataTransfer.files;showFile();}});
   f.addEventListener('submit',async e=>{
     e.preventDefault();err.textContent='';let ok=true;
-    f.querySelectorAll('input[required]:not([type=file]):not([type=checkbox]),select[required]').forEach(x=>{const bad=!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value));x.classList.toggle('invalid',bad);if(bad)ok=false;});
+    showOther();f.querySelectorAll('input[required]:not([type=file]):not([type=checkbox]),select[required]').forEach(x=>{const bad=!x.value.trim()||(x.type==='email'&&!/^\S+@\S+\.\S+$/.test(x.value));x.classList.toggle('invalid',bad);if(bad)ok=false;});
     const x=file.files[0];
     if(!x){drop.classList.add('invalid');ok=false;}
     if(!ok){err.textContent='Please fill in the highlighted fields and attach your CV.';return;}
@@ -1595,7 +1584,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('.job-apply');if(
     if(!f.consent.checked){err.textContent='Please tick the box to agree to us storing your CV.';return;}
     btn.disabled=true;btn.textContent='Uploading…';
     try{
-      const r=await fetch('/api/apply',{method:'POST',body:new FormData(f)});
+      const fd=new FormData(f);if(fd.get('position')==='Others')fd.set('position','Others: '+String(fd.get('position_other')||'').trim());fd.delete('position_other');
+      const r=await fetch('/api/apply',{method:'POST',body:fd});
       let j={};try{j=await r.json();}catch(_){}
       if(!r.ok||!j.ok)throw new Error(j.error||'Upload failed');
       f.hidden=true;done.hidden=false;f.reset();showFile();done.scrollIntoView({block:'center'});
@@ -1603,7 +1593,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('.job-apply');if(
     finally{btn.disabled=false;btn.textContent='Submit application';}
   });
   f.querySelectorAll('[required]').forEach(x=>x.addEventListener('input',()=>{x.classList.remove('invalid');err.textContent='';}));
-  document.getElementById('applyAgain').onclick=()=>{done.hidden=true;f.hidden=false;};
+  document.getElementById('applyAgain').onclick=()=>{done.hidden=true;f.hidden=false;showOther();};
 })();
 
 // ===== Enquiry form =====
