@@ -56,6 +56,11 @@ export async function onRequest(ctx) {
     if (m && m.on) return maintenancePage(m, data);
   }
 
+  // Count the visit in the background (never slows the page; the editor address isn't counted).
+  if (!editing && env.SITE && res.status === 200 && !url.hostname.endsWith('.pages.dev')) {
+    ctx.waitUntil(countVisit(request, env).catch(() => {}));
+  }
+
   let head = '';
   if (data) {
     const safe = data.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
@@ -81,15 +86,44 @@ export async function onRequest(ctx) {
   return out;
 }
 
+// Visitor counter. One count per person per day (India time): the same phone or computer
+// opening several pages, or coming back later the same day, counts once. Nothing personal is
+// stored: only a scrambled one-day code to recognise a repeat visit, deleted after 2 days.
+const BOTS = /bot|crawl|spider|slurp|archiver|preview|facebookexternalhit|whatsapp|telegram|skype|discord|curl|wget|python|java\/|go-http|okhttp|axios|headless|phantom|lighthouse|pagespeed|gtmetrix|monitor|uptime|pingdom|scan/i;
+async function countVisit(request, env) {
+  const ua = request.headers.get('user-agent') || '';
+  if (ua.length < 20 || BOTS.test(ua)) return;
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  const day = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+  const salt = String(env.EDIT_PASSWORD || 'tlac');
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + day + '|' + ip + '|' + ua));
+  const id = [...new Uint8Array(hash)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const seenKey = 'seen:' + day + ':' + id;
+  if (await env.SITE.get(seenKey)) return; // already counted today
+  await env.SITE.put(seenKey, '1', { expirationTtl: 172800 });
+  let st = {};
+  try { st = JSON.parse((await env.SITE.get('stats')) || '{}') || {}; } catch (e) { st = {}; }
+  st.since = st.since || day;
+  st.total = (st.total || 0) + 1;
+  st.days = st.days || {};
+  st.days[day] = (st.days[day] || 0) + 1;
+  const keep = Object.keys(st.days).sort().slice(-400); // about 13 months of daily numbers
+  st.days = Object.fromEntries(keep.map((k) => [k, st.days[k]]));
+  const cc = (request.cf && request.cf.country) || '??';
+  st.countries = st.countries || {};
+  st.countries[cc] = (st.countries[cc] || 0) + 1;
+  await env.SITE.put('stats', JSON.stringify(st));
+}
+
 // Security headers added to every page and file
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
-  "connect-src 'self' https://api.web3forms.com",
+  "connect-src 'self' https://api.web3forms.com https://cloudflareinsights.com",
   "frame-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
