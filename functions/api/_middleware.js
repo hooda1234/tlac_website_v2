@@ -34,7 +34,7 @@ export async function onRequest(ctx) {
   if (!env.SITE) return json({ error: 'The KV storage binding (SITE) has not been set up in Cloudflare.' }, 500);
 
   const path = new URL(request.url).pathname;
-  if (path === '/api/login') return ctx.next();
+  if (path === '/api/login' || path === '/api/apply') return ctx.next(); // public: editor login and Careers form
 
   const token = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!(await verifyToken(token, env.EDIT_PASSWORD))) return json({ error: 'Please log in again.' }, 401);
