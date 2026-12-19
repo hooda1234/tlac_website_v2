@@ -724,6 +724,33 @@
     panel('Maintenance mode', body, [cancel, go]);
   }
 
+  /* ---------------------------------------------------------------- visitors panel */
+  async function openVisitors() {
+    const body = h('<div><p class="tl-note">Loading visitor numbers…</p></div>');
+    panel('Website visitors', body);
+    try {
+      const v = await api('/api/stats');
+      const n = (x) => Number(x || 0).toLocaleString('en-IN');
+      const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      let names = null; try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+      const cname = (c) => { if (!c || c === '??' || c === 'XX' || c === 'T1') return 'Unknown'; try { return names ? names.of(c) : c; } catch (e) { return c; } };
+      const max = Math.max(1, ...v.recent.map(r => r.visitors));
+      const bars = v.recent.map(r => `<div title="${esc(fmt(r.day))}: ${n(r.visitors)}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><i style="display:block;background:#2F5D8A;border-radius:3px 3px 0 0;min-height:${r.visitors ? 3 : 0}px;height:${(r.visitors / max * 100).toFixed(1)}%"></i></div>`).join('');
+      const tile = (num, label) => `<div style="background:#F3F6F9;border:1px solid #DCE3EA;border-radius:10px;padding:12px 14px"><b style="display:block;font-size:24px;color:#1E3553;line-height:1.1">${n(num)}</b><span style="font-size:12.5px;color:#5D6874">${label}</span></div>`;
+      const ctry = v.countries.length ? v.countries.map(([c, k]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #E6EBE7;font-size:13.5px"><span>${esc(cname(c))}</span><b>${n(k)}</b></div>`).join('') : '<p class="tl-note">No visits counted yet.</p>';
+      body.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
+          ${tile(v.total, 'Total visitors' + (v.since ? ' since ' + esc(fmt(v.since)) : ''))}${tile(v.today, 'Today')}${tile(v.yesterday, 'Yesterday')}${tile(v.last7, 'Last 7 days')}${tile(v.last30, 'Last 30 days')}
+        </div>
+        <p style="margin:16px 0 6px;font-weight:600;color:#1E3553;font-size:14px">Visitors per day, last 30 days</p>
+        <div style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 0;border-bottom:1px solid #C9D2DB">${bars}</div>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#5D6874;margin-top:4px"><span>${esc(fmt(v.recent[0].day))}</span><span>Today</span></div>
+        <p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Where visitors come from</p>
+        ${ctry}
+        <p class="tl-note" style="margin-top:14px">Each person is counted once per day (India time), however many pages they open. Search engines and bots are left out, and your visits to the editor address don't count. Numbers may be slightly lower than the real figure on very busy days.</p>`;
+    } catch (ex) { body.innerHTML = `<p class="tl-note">Could not load visitor numbers: ${esc(ex.message)}</p>`; }
+  }
+
   /* ---------------------------------------------------------------- history panel */
   async function openHistory() {
     const body = h('<div><p class="tl-note">Every save is kept for 6 months. Restoring puts that version back on the live site.</p><div data-list-h>Loading…</div></div>');
@@ -825,6 +852,7 @@
       <button class="tl-btn" data-a="projects">Projects</button>
       <button class="tl-btn" data-a="settings">Contact details</button>
       <button class="tl-btn" data-a="maint" title="Show an under-maintenance page to visitors">Site: live</button>
+      <button class="tl-btn" data-a="visitors" title="See how many people visited the website">Visitors</button>
       <button class="tl-btn" data-a="history">History</button>
       <button class="tl-btn" data-a="discard">Discard</button>
       <button class="tl-btn primary" data-a="save">Save &amp; publish</button>
@@ -836,6 +864,7 @@
       if (a === 'projects') openProjects();
       else if (a === 'settings') openSettings();
       else if (a === 'history') openHistory();
+      else if (a === 'visitors') openVisitors();
       else if (a === 'maint') openMaintenance();
       else if (a === 'save') save(b);
       else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
