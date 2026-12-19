@@ -737,6 +737,8 @@
       const max = Math.max(1, ...v.recent.map(r => r.visitors));
       const bars = v.recent.map(r => `<div title="${esc(fmt(r.day))}: ${n(r.visitors)}" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><i style="display:block;background:#2F5D8A;border-radius:3px 3px 0 0;min-height:${r.visitors ? 3 : 0}px;height:${(r.visitors / max * 100).toFixed(1)}%"></i></div>`).join('');
       const tile = (num, label) => `<div style="background:#F3F6F9;border:1px solid #DCE3EA;border-radius:10px;padding:12px 14px"><b style="display:block;font-size:24px;color:#1E3553;line-height:1.1">${n(num)}</b><span style="font-size:12.5px;color:#5D6874">${label}</span></div>`;
+      const regs = (v.regions || []).length ? v.regions.map(r => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #E6EBE7;font-size:13.5px"><span>${esc(r.region === 'Unknown' ? 'Unknown state' : r.region)}${r.country && r.country !== 'IN' ? ' <span style="color:#5D6874">(' + esc(cname(r.country)) + ')</span>' : ''}</span><b>${n(r.visitors)}</b></div>`).join('') : '<p class="tl-note">No states counted yet. States are counted from now on.</p>';
+      const cits = (v.cities || []).length ? v.cities.map(c => `<div style="display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #E6EBE7;font-size:13.5px"><span>${esc(c.city === 'Unknown' ? 'Unknown city' : c.city)}<span style="color:#5D6874">${c.region && c.region !== 'Unknown' ? ', ' + esc(c.region) : ''}${c.country && c.country !== 'IN' ? ' (' + esc(cname(c.country)) + ')' : ''}</span></span><b>${n(c.visitors)}</b></div>`).join('') : '<p class="tl-note">No cities counted yet. Cities are counted from now on.</p>';
       const ctry = v.countries.length ? v.countries.map(([c, k]) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #E6EBE7;font-size:13.5px"><span>${esc(cname(c))}</span><b>${n(k)}</b></div>`).join('') : '<p class="tl-note">No visits counted yet.</p>';
       body.innerHTML = `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px">
@@ -745,9 +747,12 @@
         <p style="margin:16px 0 6px;font-weight:600;color:#1E3553;font-size:14px">Visitors per day, last 30 days</p>
         <div style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 0;border-bottom:1px solid #C9D2DB">${bars}</div>
         <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#5D6874;margin-top:4px"><span>${esc(fmt(v.recent[0].day))}</span><span>Today</span></div>
-        <p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Where visitors come from</p>
-        ${ctry}
-        <p class="tl-note" style="margin-top:14px">Each person is counted once per day (India time), however many pages they open. Search engines and bots are left out, and your visits to the editor address don't count. Numbers may be slightly lower than the real figure on very busy days.</p>`;
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px">
+          <div><p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Top states${v.regionsFrom ? ' <span style="font-weight:400;color:#5D6874;font-size:12px">(since ' + esc(fmt(v.regionsFrom)) + ')</span>' : ''}</p>${regs}</div>
+          <div><p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Countries</p>${ctry}</div>
+        </div>
+        <p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Top cities / districts</p>${cits}
+        <p class="tl-note" style="margin-top:14px">Each person is counted once per day (India time), however many pages they open. Search engines and bots are left out, and your visits to the editor address don't count. State and city are approximate, based on the visitor's internet connection: home and office Wi-Fi is usually right, but mobile data often shows the nearest big city of the network (for example Delhi or Jaipur) instead. Numbers may be slightly lower than the real figure on very busy days.</p>`;
     } catch (ex) { body.innerHTML = `<p class="tl-note">Could not load visitor numbers: ${esc(ex.message)}</p>`; }
   }
 
