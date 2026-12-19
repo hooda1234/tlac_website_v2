@@ -751,6 +751,72 @@
     } catch (ex) { body.innerHTML = `<p class="tl-note">Could not load visitor numbers: ${esc(ex.message)}</p>`; }
   }
 
+  /* ---------------------------------------------------------------- job applications panel */
+  const SEEN_KEY = 'tlac-apps-seen';
+  const seenAt = () => { try { return Number(localStorage.getItem(SEEN_KEY) || 0); } catch (e) { return 0; } };
+  function showAppsCount(items) {
+    const b = $('#tl-bar [data-a=apps]'); if (!b) return;
+    const fresh = items.filter(x => x.at > seenAt()).length;
+    b.textContent = fresh ? `Applications (${fresh} new)` : 'Applications';
+    b.classList.toggle('on', fresh > 0);
+  }
+  async function downloadCv(id, name, btn) {
+    const old = btn.textContent; btn.disabled = true; btn.textContent = 'Downloading…';
+    try {
+      if (!tokenValid(token)) { logout(); showLogin('Please log in again.'); return; }
+      const r = await fetch('/api/cv?id=' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + token } });
+      if (!r.ok) throw new Error(r.status === 404 ? 'This CV is no longer stored.' : 'Download failed (' + r.status + ')');
+      const url = URL.createObjectURL(await r.blob());
+      const a = document.createElement('a'); a.href = url; a.download = name || 'CV'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (ex) { toast(ex.message, true, 5000); }
+    finally { btn.disabled = false; btn.textContent = old; }
+  }
+  async function openApplications() {
+    const body = h('<div><p class="tl-note">Loading applications…</p></div>');
+    panel('Job applications', body);
+    let items = [];
+    try { ({ items } = await api('/api/applications')); } catch (ex) { body.innerHTML = `<p class="tl-note">Could not load applications: ${esc(ex.message)}</p>`; return; }
+    const lastSeen = seenAt();
+    try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {}
+    showAppsCount([]);
+    const render = () => {
+      if (!items.length) { body.innerHTML = '<p class="tl-note">No applications yet. They will appear here when people apply on the Careers page.</p>'; return; }
+      const when = (t) => new Date(t).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+      const row = (k, v) => v ? `<div style="display:flex;gap:8px;font-size:13.5px;line-height:1.5"><span style="flex:0 0 92px;color:#5D6874">${k}</span><span style="min-width:0;overflow-wrap:anywhere">${v}</span></div>` : '';
+      body.innerHTML = `<p class="tl-note" style="margin-bottom:12px">${items.length} application${items.length > 1 ? 's' : ''}. Applications and CVs are deleted automatically after 12 months.</p>` + items.map(x => `
+        <div data-app="${esc(x.id)}" style="border:1px solid #DCE3EA;border-radius:12px;padding:14px 16px;margin-bottom:10px;background:${x.at > lastSeen ? '#FBF6EA' : '#fff'}">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+            <b style="font-size:16px;color:#1E3553">${esc(x.name)}${x.at > lastSeen ? ' <span style="font-size:11px;background:#C2912F;color:#fff;border-radius:6px;padding:2px 6px;vertical-align:middle">NEW</span>' : ''}</b>
+            <span style="font-size:12.5px;color:#5D6874">${esc(when(x.at))}</span>
+          </div>
+          <div style="margin:8px 0 10px;display:flex;flex-direction:column;gap:2px">
+            ${row('Position', esc(x.position))}
+            ${row('Phone', `<a href="tel:${esc(String(x.phone).replace(/[^\d+]/g, ''))}">${esc(x.phone)}</a>`)}
+            ${row('Email', `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>`)}
+            ${row('Location', esc(x.location))}
+            ${row('Experience', esc(x.experience))}
+            ${row('Message', esc(x.message).replace(/\n/g, '<br>'))}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="tl-btn primary" type="button" data-dl>Download CV (${x.size < 1048576 ? Math.max(1, Math.round(x.size / 1024)) + ' KB' : (x.size / 1048576).toFixed(1) + ' MB'})</button>
+            <button class="tl-btn" type="button" data-del>Delete</button>
+          </div>
+        </div>`).join('');
+      $$('[data-app]', body).forEach(card => {
+        const x = items.find(i => i.id === card.dataset.app);
+        $('[data-dl]', card).onclick = e => downloadCv(x.id, x.fileName, e.currentTarget);
+        $('[data-del]', card).onclick = async e => {
+          if (!confirm(`Delete the application from ${x.name}, including their CV? This can't be undone.`)) return;
+          e.currentTarget.disabled = true;
+          try { await api('/api/applications?id=' + encodeURIComponent(x.id), { method: 'DELETE' }); items = items.filter(i => i.id !== x.id); render(); toast('Application deleted.'); }
+          catch (ex) { toast(ex.message, true, 5000); e.currentTarget.disabled = false; }
+        };
+      });
+    };
+    render();
+  }
+
   /* ---------------------------------------------------------------- history panel */
   async function openHistory() {
     const body = h('<div><p class="tl-note">Every save is kept for 6 months. Restoring puts that version back on the live site.</p><div data-list-h>Loading…</div></div>');
@@ -853,6 +919,7 @@
       <button class="tl-btn" data-a="settings">Contact details</button>
       <button class="tl-btn" data-a="maint" title="Show an under-maintenance page to visitors">Site: live</button>
       <button class="tl-btn" data-a="visitors" title="See how many people visited the website">Visitors</button>
+      <button class="tl-btn" data-a="apps" title="See job applications and download CVs">Applications</button>
       <button class="tl-btn" data-a="history">History</button>
       <button class="tl-btn" data-a="discard">Discard</button>
       <button class="tl-btn primary" data-a="save">Save &amp; publish</button>
@@ -865,6 +932,7 @@
       else if (a === 'settings') openSettings();
       else if (a === 'history') openHistory();
       else if (a === 'visitors') openVisitors();
+      else if (a === 'apps') openApplications();
       else if (a === 'maint') openMaintenance();
       else if (a === 'save') save(b);
       else if (a === 'discard') { if (!dirty || confirm('Throw away all unsaved changes?')) { dirty = false; location.reload(); } }
@@ -876,6 +944,7 @@
     wireEvents();
     toast('Editing mode is on. Click any outlined text to change it.');
     api('/api/maintenance').then(showMaint).catch(() => {});
+    api('/api/applications').then(r => showAppsCount(r.items || [])).catch(() => {});
   }
 
   if (!T) { alert('The editor could not start: this page is missing its editor hooks.'); return; }
