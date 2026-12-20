@@ -10,10 +10,10 @@ export async function onRequestGet({ env }) {
   const sum = (n) => { let t = 0; for (let i = 0; i < n; i++) t += days[dayOf(i)] || 0; return t; };
   const recent = [];
   for (let i = 29; i >= 0; i--) { const d = dayOf(i); recent.push({ day: d, visitors: days[d] || 0 }); }
-  const cities = Object.entries(st.cities || {}).sort((a, b) => b[1] - a[1]).slice(0, 15)
+  const cities = Object.entries(st.cities || {}).sort((a, b) => b[1] - a[1]) // every city
     .map(([k, n]) => { const [country, region, city] = k.split('|'); return { country, region, city, visitors: n }; });
-  const countries = Object.entries(st.countries || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const regions = Object.entries(st.regions || {}).sort((a, b) => b[1] - a[1]).slice(0, 12)
+  const countries = Object.entries(st.countries || {}).sort((a, b) => b[1] - a[1]); // every country, so it always matches the states list
+  const regions = Object.entries(st.regions || {}).sort((a, b) => b[1] - a[1]) // every state
     .map(([k, n]) => { const i = k.indexOf('|'); return { country: k.slice(0, i), region: k.slice(i + 1), visitors: n }; });
   return json({
     since: st.since || null,
