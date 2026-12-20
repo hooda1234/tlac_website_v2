@@ -748,10 +748,10 @@
         <div style="display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 0;border-bottom:1px solid #C9D2DB">${bars}</div>
         <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#5D6874;margin-top:4px"><span>${esc(fmt(v.recent[0].day))}</span><span>Today</span></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 24px">
-          <div><p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Top states${v.regionsFrom ? ' <span style="font-weight:400;color:#5D6874;font-size:12px">(since ' + esc(fmt(v.regionsFrom)) + ')</span>' : ''}</p>${regs}</div>
+          <div><p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">States${v.regionsFrom ? ' <span style="font-weight:400;color:#5D6874;font-size:12px">(since ' + esc(fmt(v.regionsFrom)) + ')</span>' : ''}</p><div style="max-height:320px;overflow-y:auto;padding-right:4px">${regs}</div></div>
           <div><p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Countries</p>${ctry}</div>
         </div>
-        <p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Top cities / districts</p>${cits}
+        <p style="margin:16px 0 4px;font-weight:600;color:#1E3553;font-size:14px">Cities / districts <span style="font-weight:400;color:#5D6874;font-size:12px">(all, most visits first)</span></p><div style="max-height:320px;overflow-y:auto;padding-right:4px">${cits}</div>
         <p class="tl-note" style="margin-top:14px">Each person is counted once per day (India time), however many pages they open. Search engines and bots are left out, and your visits to the editor address don't count. State and city are approximate, based on the visitor's internet connection: home and office Wi-Fi is usually right, but mobile data often shows the nearest big city of the network (for example Delhi or Jaipur) instead. Numbers may be slightly lower than the real figure on very busy days.</p>`;
     } catch (ex) { body.innerHTML = `<p class="tl-note">Could not load visitor numbers: ${esc(ex.message)}</p>`; }
   }
