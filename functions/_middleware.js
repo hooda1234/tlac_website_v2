@@ -181,7 +181,7 @@ function maintenancePage(m, data) {
   const tel = 'tel:' + phone.replace(/[^\d+]/g, '');
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Under maintenance | TLAC Projexels Pvt. Ltd.</title><meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico"><title>Under maintenance | TLAC Projexels Pvt. Ltd.</title><meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
